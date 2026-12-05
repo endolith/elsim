@@ -66,7 +66,9 @@ rated_methods = {'SU max': utility_winner,
                  'Approval': lambda utilities, tiebreaker:
                      approval(approval_optimal(utilities), tiebreaker)}
 
-# Plot Merrill's results as dotted lines for comparison (traced from plots)
+# Merrill's results as dotted lines for comparison. Every panel is traced
+# from the printed curves with WebPlotDigitizer except the 5-candidate
+# column, which is read from Table 4 (checked below).
 merrill_fig_4a = {
     'Borda':     {2: 100.0, 3: 98.0, 4: 97.1, 5: 98.0, 7: 97.9},
     'Black':     {2: 100.0, 3: 96.0, 4: 96.1, 5: 97.1, 7: 98.0},
@@ -86,6 +88,23 @@ merrill_fig_4b = {
     'Runoff':    {2: 100.0, 3: 65.1, 4: 53.0, 5: 28.0, 7: 13.9},
     'Plurality': {2: 100.0, 3: 41.1, 4: 27.0, 5: -1.0, 7: -9},
 }
+
+# Table 4, p. 41, headed "(201 voters, 5 candidates)". It is the only table in
+# the paper carrying Figure 4 values, and it tabulates one candidate count, so
+# it fixes the K = 5 point exactly and leaves the rest to the curves.
+table_4 = {
+    1.0: {'Plurality': 64, 'Runoff': 86, 'Hare': 88, 'Approval': 96,
+          'Borda': 98, 'Coombs': 96, 'Black': 97},
+    0.5: {'Plurality': -1, 'Runoff': 28, 'Hare': 40, 'Approval': 96,
+          'Borda': 97, 'Coombs': 92, 'Black': 96},
+}
+
+# The traced 5-candidate values must reproduce Table 4. If they drift, either
+# the tracing or the axis calibration is wrong.
+for _disp, _fig in ((1.0, merrill_fig_4a), (0.5, merrill_fig_4b)):
+    for _method, _value in table_4[_disp].items():
+        _traced = _fig[_method][5]
+        assert abs(_traced - _value) < 0.2, (_disp, _method, _traced, _value)
 
 for fig, disp, ymin, orig in (('4.a', 1.0, 55, merrill_fig_4a),
                               ('4.b', 0.5, 0, merrill_fig_4b)):
