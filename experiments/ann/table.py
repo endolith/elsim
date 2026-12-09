@@ -22,6 +22,8 @@ from experiments.ann.run_simple import run, SEED, N_VOTERS, N_CANDS
 from experiments.ann.run_population import run as run_population
 from experiments.ann.run_poll import run as run_poll
 from experiments.ann.cfr import run as run_cfr
+from experiments.ann.run_noinfo import run as run_noinfo, utilities_for
+from elsim.strategies import honest_normed_scores
 
 COLS = ["id", "status", "ballot", "system", "voters", "cands", "elections",
         "electorate", "dims", "disp", "corr", "strategy", "information",
@@ -39,8 +41,11 @@ SHORT = {
                "PROVISIONAL (dynamics)": "PROV"},
     "ballot": {"approval": "appr", "single-mark": "1-mark"},
     "system": {"approval": "AV", "plurality (FPTP)": "FPTP"},
-    "electorate": {"2-D normal spatial": "2D"},
+    "electorate": {"2-D normal spatial": "2D", "1-D normal spatial": "1D",
+                   "IC (iid uniform)": "IC"},
+    "system": {"approval": "AV", "plurality (FPTP)": "FPTP", "score": "SV"},
     "strategy": {"own-utility max": "util max",
+                 "honest (normalised)": "honest",
                  "equilibrium (population model)": "equil pop",
                  "util max (poll)": "util max",
                  "equilibrium (CFR)": "CFR eq",
@@ -146,6 +151,34 @@ def build(n_elections=1000, n_draws=2000):
                  "information": "model of distribution", "tiebreak": "mixed",
                  "sue": eq["sue"], "ce": eq["ce"], "n_ce": eq["n_ce"],
                  "uw": eq["uw"]})
+
+    # E12-E18: more no-information scenarios - other electorates, score ballots.
+    ELECT = {"1D": "1-D normal spatial", "IC": "IC (iid uniform)"}
+    for kind, el in (("approval", "1D"), ("approval", "IC")):
+        r = run_noinfo(n_elections=1000, kind=kind, electorate=el, n_draws=200)
+        rows.append({**BASE, "elections": 1000, "ballot": kind, "system": "approval",
+                     "status": "ok", "strategy": "own-utility max",
+                     "information": "none (flat prior)", "tiebreak": "uniform random",
+                     "electorate": ELECT[el], "dims": 1 if el == "1D" else 0,
+                     "sue": r["sue"], "ce": r["ce"], "n_ce": r["n_ce"], "uw": r["uw"]})
+    for el in ("2D", "1D", "IC"):
+        r = run_noinfo(n_elections=500, kind="score", electorate=el, n_draws=64)
+        rows.append({**BASE, "elections": 500, "ballot": "score (0-5)", "system": "score",
+                     "status": "ok", "strategy": "own-utility max",
+                     "information": "none (flat prior)", "tiebreak": "uniform random",
+                     "electorate": ELECT.get(el, BASE["electorate"]),
+                     "dims": BASE["dims"] if el == "2D" else (1 if el == "1D" else 0),
+                     "sue": r["sue"], "ce": r["ce"], "n_ce": r["n_ce"], "uw": r["uw"]})
+    # honest score ballots (normalised utilities) for reference
+    for el in ("2D", "IC"):
+        U_s = utilities_for(500, N_VOTERS, N_CANDS, el, SEED)
+        ballots = [np.rint(honest_normed_scores(u, max_score=5)).astype(int) for u in U_s]
+        rows.append({**BASE, "elections": 500, "ballot": "score (0-5)", "system": "score",
+                     "status": "ok (counting only)", "strategy": "honest (normalised)",
+                     "information": "-", "tiebreak": "n/a",
+                     "electorate": ELECT.get(el, BASE["electorate"]),
+                     "dims": BASE["dims"] if el == "2D" else 0,
+                     **evaluate(ballots, U_s)})
 
     for i, r in enumerate(rows, start=1):
         r["id"] = f"E{i}"

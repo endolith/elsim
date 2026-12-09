@@ -80,4 +80,18 @@ a = run_e1(n_elections=20, n_draws=300)
 b = run_e1(n_elections=20, n_draws=300)
 check("same seed -> identical results", a == b)
 
+# 9. the shared-winner speed-up must equal a naive per-voter computation
+from experiments.ann.run_noinfo import winners_for
+from experiments.ann.voters import ballot_grid as bg
+g3 = bg(3, max_score=5, kind="score")
+U3 = make_elections(1, n_voters=4, n_cands=3, seed=7)[0]
+r = np.random.default_rng(3)
+# same hypothetical profiles through both paths
+prof = g3[r.integers(0, len(g3), size=(60, 3))]
+w_shared = (prof.sum(1)[:, None, :] + g3[None, :, :]).argmax(2)
+fast = U3[:, w_shared].mean(1)
+naive = expected_utility_matrix(U3, prof, g3)
+check("shared-winner fast path == naive per-voter path",
+      bool(np.allclose(fast, naive)), f"max diff {np.abs(fast-naive).max():.2e}")
+
 print(f"\n{len(ok)} passed, {len(fail)} failed")

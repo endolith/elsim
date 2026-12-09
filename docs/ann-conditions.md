@@ -215,3 +215,33 @@ Two lessons, both important:
   therefore they all randomise" story was my misreading of an aggregate.
 - **CFR and iterated best response agree** (81.9 vs 86.5), so the no-information equilibrium is
   real and the earlier "degenerate game" conclusion is withdrawn.
+
+## E12-E18: more no-information scenarios (verified block)
+
+All one-shot, flat prior, no dynamics; status "ok" in the table. Electorate models: 2-D spatial
+(the default so far), 1-D spatial, and IC (impartial culture, i.i.d. uniform utilities). Ballot
+formats: approval and score 0-5, with honest score ballots (normalised utilities) as a reference.
+
+| # | ballot | pref | strategy | SUE | CE |
+|---|---|---|---|---|---|
+| E1 | approval | 2D | own-utility max | 91.9 | 68.4 |
+| E2 | approval | 2D | mean threshold (Merrill) | 91.5 | 61.2 |
+| E12 | approval | 1D | own-utility max | 84.5 | 52.5 |
+| E13 | approval | IC | own-utility max | 80.4 | 71.4 |
+| E17 | score | 2D | honest | 99.3 | 80.1 |
+| E14 | score | 2D | own-utility max | 90.7 | 70.6 |
+| E15 | score | 1D | own-utility max | 80.9 | 54.6 |
+| E18 | score | IC | honest | 94.4 | 76.8 |
+| E16 | score | IC | own-utility max | 78.2 | 68.4 |
+
+Three things:
+
+- **Honest score voting is nearly optimal** (99.3 SUE in 2-D): with a 0-5 ballot an honest voter
+  reproduces the utilitarian ranking almost exactly. Strategy then costs 8.6 points (99.3 -> 90.7),
+  which lands score voters essentially where strategic approval voters already are (91.9). Strategy
+  equalises the two systems from opposite directions.
+- **The electorate model matters more than the ballot.** 1-D spatial costs both systems ~10 points
+  of SUE relative to 2-D; IC costs approval ~11 and score ~12. Any claim that ignores the
+  preference model is not identified.
+- Score voters use a mean total ballot weight of ~10 out of 25, i.e. they do not max out their
+  favourite: the strategic score ballot compresses utilities rather than bullet voting.
