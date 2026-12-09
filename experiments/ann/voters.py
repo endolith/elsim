@@ -48,11 +48,19 @@ def best_ballot(utility, others, grid, poll_size=None, n_draws=32, rng=None,
     rng = np.random.default_rng(rng)
     n_others = others.shape[0]
     k = n_others if poll_size is None else min(poll_size, n_others)
-    picked = others[rng.choice(n_others, size=k, replace=False)] if k < n_others else others
+    if poll_size == 0:
+        # No polling: the voter knows nothing about individual ballots, only that
+        # the others are exchangeable draws from the population's behaviour, which
+        # is estimated from the profile the dynamics already hold (mean field).
+        picked = others[rng.integers(0, n_others, size=n_others)]
+    elif k < n_others:
+        picked = others[rng.choice(n_others, size=k, replace=False)]
+    else:
+        picked = others
     remaining = n_others - k
     base = picked.sum(0)
     mu_rem = picked.mean(0) * remaining
-    sd_rem = picked.std(0) * np.sqrt(remaining) + 1e-9
+    sd_rem = picked.std(0) * np.sqrt(remaining)   # exactly 0 when nothing is unobserved
     totals = ((base + mu_rem)[None, :]
               + sd_rem[None, :] * rng.standard_normal((n_draws, utility.size)))
     winners = (totals[:, None, :] + grid[None, :, :]).argmax(2)   # (D, B)
@@ -61,10 +69,12 @@ def best_ballot(utility, others, grid, poll_size=None, n_draws=32, rng=None,
     # ballot is equally good.  Break the tie toward the honest ballot (voters
     # are assumed to have no reason to misrepresent when it costs nothing),
     # otherwise pick uniformly at random.
-    best = np.flatnonzero(util >= util.max() - 1e-12)
+    best = np.flatnonzero(util >= util.max() - 1e-9)
     if honest is not None and best.size > 1:
-        dist = np.abs(grid[best] - honest).sum(1)
-        best = best[:1] if dist.min() == 0 else best[dist == dist.min()]
+        # int, not uint8: subtracting unsigned ballots wraps (0 - 5 -> 251), which
+        # silently made "vote as little as possible" the closest-to-honest choice.
+        dist = np.abs(grid[best].astype(int) - honest.astype(int)).sum(1)
+        best = best[[int(np.argmin(dist))]] if dist.min() == 0 else best[dist == dist.min()]
     return int(best[rng.integers(best.size)])
 
 
