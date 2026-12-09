@@ -189,3 +189,29 @@ Two ways out, both legitimate, both worth running:
 Until one of those is chosen, E9/E10/E11 are the same story from three angles: information and
 equilibrium reasoning cost approval voting a great deal, and the amount depends on which of several
 defensible solution concepts you pick.
+
+### Correction (same day): E11's collapse was an evaluation bug
+
+The first version of E11 reported SUE 32.6. That was wrong. The equilibrium strategy was
+learned *per voter*, then evaluated on fresh voters by averaging the mixes of the 5 nearest
+population voters in utility space. Averaging probability vectors across *different people* is
+meaningless: it fabricates ballots that nobody in particular wants.
+
+Fixed by evaluating each fresh voter properly — their own equilibrium strategy is a best response
+to the population mix, which is a per-voter computation. Corrected result:
+
+| | E11 (corrected) | E11 (buggy) | E8 (iterated best response) |
+|---|---|---|---|
+| SUE | 81.9 | 32.6 | 86.5 |
+| CE | 65.0 | 33.0 | 62.8 |
+| approvals | 2.24 | — | 2.14 |
+| best-response set size | 1.41 | — | — |
+
+Two lessons, both important:
+
+- **A broad population mix is not the same as individual randomness.** The population-average
+  strategy touches 18 of 32 ballots only because different voters have different preferences;
+  each *individual* has ~1.4 ballots that are exactly optimal. The "everyone is indifferent,
+  therefore they all randomise" story was my misreading of an aggregate.
+- **CFR and iterated best response agree** (81.9 vs 86.5), so the no-information equilibrium is
+  real and the earlier "degenerate game" conclusion is withdrawn.

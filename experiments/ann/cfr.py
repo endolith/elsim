@@ -66,21 +66,28 @@ def run(n_elections=1000, n_voters=9, n_cands=5, n_pop=150, iters=200,
     U = make_elections(n_elections, n_voters=n_voters, n_cands=n_cands, seed=seed + 7)
     cw = condorcet_winners(U)
     has = cw >= 0
-    s, c, uw, appr = [], [], [], []
+    sigma = mix.mean(0)                      # the symmetric equilibrium belief
+    s, c, uw, appr, setsize = [], [], [], [], []
     for i, u in enumerate(U):
-        # look the strategy up in utility space for this voter's own utilities
-        strat = np.stack([mix_for(u[v], U_pop, mix) for v in range(n_voters)])
-        ballots = play_from_mix(np.repeat(strat, reps, 0), grid, rng)
-        ballots = ballots.reshape(reps, n_voters, n_cands)
-        winners = ballots.sum(1).argmax(1)
-        s.append(sue(np.repeat(u[None], reps, 0), winners))
-        c.append(np.nan if cw[i] < 0 else 100.0 * np.mean(winners == cw[i]))
-        uw.append(100.0 * np.mean(winners == utility_winners(u[None])[0]))
-        appr.append(ballots.sum(2).mean())
+        # A voter's own equilibrium strategy is a best response to sigma; it is
+        # NOT another voter's mix.  (Averaging mixes across voters with different
+        # preferences is meaningless - it fabricates ballots nobody wants.)
+        prof = grid[rng.choice(len(grid), size=(n_draws, n_voters - 1), p=sigma)]
+        util = expected_utility_matrix(u, prof, grid)          # (V, B)
+        top = util.max(1, keepdims=True)
+        aset = util >= top - 1e-9
+        setsize.append(aset.sum(1).mean())
+        pick = np.array([rng.choice(np.flatnonzero(a)) for a in aset])
+        ballots = grid[pick]
+        w = int(ballots.sum(0).argmax())
+        s.append(sue(u[None], [w]))
+        c.append(np.nan if cw[i] < 0 else 100.0 * (w == cw[i]))
+        uw.append(100.0 * (w == utility_winners(u[None])[0]))
+        appr.append(ballots.sum(1).mean())
     c = np.array(c, float)
     return dict(sue=float(np.mean(s)), ce=float(np.nanmean(c)),
                 n_ce=int((~np.isnan(c)).sum()), uw=float(np.mean(uw)),
-                approvals=float(np.mean(appr)))
+                approvals=float(np.mean(appr)), best_response_set=float(np.mean(setsize)))
 
 
 if __name__ == "__main__":
