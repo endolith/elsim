@@ -78,3 +78,27 @@ The one assumption that cannot be avoided: a voter with "no information" still n
 Flat over legal ballots is the maximum-entropy choice; `belief_bernoulli` is the same thing for
 5 candidates (independent coin flips). A voter who instead assumed others vote honestly would
 be a different, and arguably less neutral, condition.
+
+## Correction: approval voting has no "honest" ballot
+
+An approval ballot cannot express a full preference order, so there is no sincere/honest ballot to
+report; every approval ballot is a threshold, and the threshold is a choice. The row previously
+labelled "honest" was `utilities > mean(utilities)`, which is exactly
+`elsim.strategies.approval_optimal`, i.e. **Merrill (1984)'s rule-of-thumb strategy**. It is a
+strategy, not truth-telling. (For *score* ballots the normalised score is an affine transform of
+utility, so "honest" is well defined there — that row will mean something else.)
+
+Conventions in the table, 1000 paired elections, 9 voters, 5 candidates:
+
+| approval threshold convention | approvals/ballot | SUE | CE |
+|---|---|---|---|
+| mean threshold (Merrill 1984 = `approval_optimal`) | ~2.5 | 91.5 | 61.2 |
+| median threshold (= top 2 of 5, same as vote-for-2) | 2 | 87.3 | 70.2 |
+| vote for k, k = 2 / 3 | 2 / 3 | 87.3 / 82.6 | 70.2 / 53.2 |
+| own-utility max, flat prior (experiment 1) | 2.14 | 91.9 | 68.4 |
+
+So the "+7 CE" earlier reported is not "truth vs strategy"; it is Merrill's heuristic vs exact
+utility maximisation under ignorance. Both are strategies, and the comparison is still informative:
+the optimizer matches the heuristic on utility (91.9 vs 91.5) and beats it on Condorcet
+consistency (68.4 vs 61.2), which is the opposite trade-off from median/top-2 voting
+(better CE, worse SUE).

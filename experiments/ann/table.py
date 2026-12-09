@@ -11,7 +11,8 @@ import numpy as np
 from elsim.methods import fptp, approval
 from experiments.ann.harness import (make_elections, sue, ce, condorcet_winners,
                                      utility_winners)
-from experiments.ann.voters import honest_ballots, ballot_grid
+from elsim.strategies import approval_optimal
+from experiments.ann.voters import ballot_grid
 from experiments.ann.run_simple import run, SEED, N_VOTERS, N_CANDS
 
 COLS = ["ballot", "system", "voters", "cands", "elections",
@@ -36,11 +37,21 @@ def build(n_elections=1000, n_draws=2000):
     U = make_elections(n_elections, n_voters=N_VOTERS, n_cands=N_CANDS, seed=SEED)
     rows = []
 
-    # --- approval, honest voters
-    honest = [honest_ballots(u, kind="approval") for u in U]
+    # --- approval, mean-threshold heuristic (Merrill 1984, = elsim.approval_optimal)
+    # Note: this is a *strategy*, not sincere expression. Approval ballots cannot
+    # express a full ranking, so "honest" has no unique meaning; any threshold is
+    # a convention. Kept as the conventional benchmark.
+    honest = [approval_optimal(u) for u in U]
     rows.append(dict(ballot="approval", system="approval", voters=N_VOTERS,
-                     cands=N_CANDS, elections=n_elections, strategy="honest",
-                     information="-", **evaluate(honest, U)))
+                     cands=N_CANDS, elections=n_elections,
+                     strategy="mean threshold (Merrill)", information="-",
+                     **evaluate(honest, U)))
+    # --- approval, median-threshold heuristic (the other common convention)
+    median = [(u > np.median(u, axis=1)[:, None]).astype(int) for u in U]
+    rows.append(dict(ballot="approval", system="approval", voters=N_VOTERS,
+                     cands=N_CANDS, elections=n_elections,
+                     strategy="median threshold", information="-",
+                     **evaluate(median, U)))
 
     # --- approval, self-interested voters (experiment 1)
     res = run(n_elections=n_elections, n_draws=n_draws)
