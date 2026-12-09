@@ -32,3 +32,27 @@ Findings so far (20 elections, honest 2D spatial model, score ballots 0-5):
 - **Equilibria are mixed**: rounds oscillate rather than settling, i.e. no pure
   equilibrium exists here. The right score for a rule is therefore SUE averaged over
   the equilibrium *mixture*, not SUE on any single round.
+
+### Correction (same day): the "all-zero ballot" was a bug, not a strategy
+
+Three fixes, in order of damage:
+
+1. **Inflated belief uncertainty.** I scaled the poll's variance by `sqrt(V-1)` even when the
+   voter had observed *every* other ballot, so a 2-point margin was swamped by fake ±10 noise
+   and all 7,776 ballots looked equally good. Now the belief is a finite-population correction:
+   observe K of V−1, impute the rest, zero uncertainty when K = V−1.
+2. **Simultaneous updates overshoot.** All voters best-responding at once is chaotic
+   (SUE swinging between −16 and 62). Default is now sequential (Gauss-Seidel).
+3. **Tie-break.** When a voter cannot change the outcome every ballot ties; the code used to
+   pick index 0 (the all-zero ballot) and that cascaded into mass abstention. Ties now break
+   toward the honest ballot.
+
+Corrected picture at V = 25, full information, score ballots: honest SUE 100 → equilibrium
+SUE bouncing in the 45-75 range, mean |ballot − honest| ≈ 1.9-2.3, and the ballots show the
+classic distortions: burying a disliked rival and compromising onto a winnable candidate
+(e.g. honest `[5,0,5,2,4]` → `[1,0,0,0,0]` to protect the favourite).
+
+**Open artifact:** in some trajectories 15-70 % of voters still end on the all-zero ballot.
+Each run is currently seeded from the clock, so runs are not reproducible; that has to be
+fixed before those numbers can be trusted. Next: deterministic seeds, then instrument the
+abstention cases directly.
