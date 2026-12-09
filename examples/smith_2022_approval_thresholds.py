@@ -55,15 +55,18 @@ def run(n_cands, rng):
 
     # Opponent totals: each of V-1 voters approves each candidate w.p. 1/2
     totals = rng.binomial(V - 1, 0.5, size=(N_DRAWS, n_cands))
-    winners = (totals[:, None, :] + grid[None, :, :]).argmax(2)   # (draws, ballots)
+    # winner of every hypothetical ballot against every opponent draw
+    winners = (totals[:, None, :] + grid[None, :, :]).argmax(2)
 
     utilities = rng.random((N_VOTERS, n_cands))
-    expected = utilities[:, winners].mean(1)                      # (voters, ballots)
+    # (voters, ballots): expected utility of each ballot
+    expected = utilities[:, winners].mean(1)
 
     best = np.array([grid[np.flatnonzero(row >= row.max() - 1e-12)[0]]
                      for row in expected])
 
-    # Claim 1: threshold at the expected utility of the winner (own ballot excluded)
+    # Claim 1: threshold at the expected utility of the winner
+    # (the voter's own ballot is excluded)
     expected_winner_utility = utilities[:, totals.argmax(1)].mean(1)
     threshold = (utilities > expected_winner_utility[:, None]).astype(int)
     weights = 2 ** np.arange(n_cands - 1, -1, -1)                 # grid index

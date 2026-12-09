@@ -14,11 +14,12 @@ is approved more often than A - a contradiction.  The premise is that voters
 place the threshold **between A and C**, i.e. that they know the contest is
 between those two candidates.
 
-This script applies the rule mechanically: take the two candidates with the most
-approval support, place the threshold above the worse of them (by mean utility),
-and see whether the Condorcet winner wins.  Condorcet efficiency lands well
-short of 100 %, because the top two by approval support need not be A and C.
-Giving voters that knowledge is the missing ingredient, not a flaw in the proof.
+This script applies the rule mechanically: take the two candidates with the
+most approval support, place the threshold above the worse of them (by mean
+utility), and see whether the Condorcet winner wins.  Condorcet efficiency
+lands well short of 100 %, because the top two by approval support need not be
+A and C.  Giving voters that knowledge is the missing ingredient, not a flaw in
+the proof.
 
 Typical result with 300 elections per row (2-D normal spatial electorate, 5
 candidates), Condorcet-eligible elections only:
@@ -76,4 +77,5 @@ for n_voters in V_LIST:
 
 table = {'Condorcet efficiency %': np.array(ce), 'SUE %': np.array(sue)}
 
-print(tabulate(table, 'keys', showindex=V_LIST, tablefmt='pipe', floatfmt='.1f'))
+print(tabulate(table, 'keys', showindex=V_LIST, tablefmt='pipe',
+               floatfmt='.1f'))
