@@ -2,15 +2,14 @@
 Voter side of the adversarial experiment: no hand-designed strategies.
 
 A voter is (a) a utility vector and (b) an optimizer over the ballot space.
-Nothing else.  For small candidate counts the ballot space is finite and small
-(approval 2^m, score (s+1)^m, ranked m!), so the utility-maximising ballot is
-found by enumeration: exact, no architecture, no strategy library, no
-hand-tuned "lie model".
+For small candidate counts the ballot space is finite and small (approval 2^m,
+score (s+1)^m), so the utility-maximising ballot is found by enumerating it:
+exact, no architecture, no strategy library, no hand-tuned "lie model".
 
-The ballot a voter prefers depends on what they expect the *others* to write.
-That belief is a poll: the voter observes some of the other ballots and guesses
-the rest, with an honest finite-population correction, so that observing
-everybody (poll_size = V-1) leaves exactly zero uncertainty.
+Nothing here decides *for* the voter.  Where several ballots are exactly equally
+good (a genuine tie, which happens when the voter cannot change the outcome)
+the tie is resolved uniformly at random and the tie rate is reported, rather
+than broken by a behavioural assumption.
 """
 from __future__ import annotations
 
@@ -27,96 +26,91 @@ def ballot_grid(n_cands, max_score=5, kind="score"):
         grids = np.meshgrid(*[np.arange(2)] * n_cands, indexing="ij")
     else:
         raise ValueError(kind)
-    return np.stack(grids, -1).reshape(-1, n_cands).astype(np.uint8)
+    return np.stack(grids, -1).reshape(-1, n_cands).astype(np.int64)
 
 
 def honest_ballots(utilities, kind="score", max_score=5):
     if kind == "score":
-        return np.asarray(honest_normed_scores(utilities, max_score=max_score))
-    return (utilities > utilities.mean(1, keepdims=True)).astype(np.uint8)
+        return np.asarray(honest_normed_scores(utilities, max_score=max_score)).astype(np.int64)
+    return (utilities > utilities.mean(1, keepdims=True)).astype(np.int64)
 
 
-def best_ballot(utility, others, grid, poll_size=None, n_draws=32, rng=None,
-                honest=None):
-    """Index into `grid` of the ballot maximising this voter's expected utility.
+# ---------------------------------------------------------------- beliefs
+# A belief is a set of hypothetical election profiles the voter reasons about:
+# shape (D, V-1, C).  It never uses the ballots of the other real voters unless
+# the condition explicitly says the voter is informed.
 
-    `others` is the (V-1, C) array of what the other voters are currently
-    writing.  `poll_size` is how many of those the voter has observed; the
-    unobserved remainder is imputed from the sample (finite-population
-    correction), so poll_size = len(others) means full information.
+def belief_uniform(n_draws, n_others, grid, rng):
+    """Ignorance: every legal ballot equally likely, independently."""
+    return grid[rng.integers(0, len(grid), size=(n_draws, n_others))]
+
+
+def belief_bernoulli(n_draws, n_others, grid, rng):
+    """Ignorance, alternative: each candidate independent coin flip."""
+    return (rng.random((n_draws, n_others, grid.shape[1])) < 0.5).astype(np.int64)
+
+
+def belief_from_profile(profiles, n_draws, n_others, grid, rng):
+    """Population behaviour: resample from the ballots actually being written.
+
+    Used by the equilibrium (mean-field / polling) conditions, never by the
+    no-information one.
     """
-    rng = np.random.default_rng(rng)
-    n_others = others.shape[0]
-    k = n_others if poll_size is None else min(poll_size, n_others)
-    if poll_size == 0:
-        # No polling: the voter knows nothing about individual ballots, only that
-        # the others are exchangeable draws from the population's behaviour, which
-        # is estimated from the profile the dynamics already hold (mean field).
-        picked = others[rng.integers(0, n_others, size=n_others)]
-    elif k < n_others:
-        picked = others[rng.choice(n_others, size=k, replace=False)]
-    else:
-        picked = others
-    remaining = n_others - k
-    base = picked.sum(0)
-    mu_rem = picked.mean(0) * remaining
-    sd_rem = picked.std(0) * np.sqrt(remaining)   # exactly 0 when nothing is unobserved
-    totals = ((base + mu_rem)[None, :]
-              + sd_rem[None, :] * rng.standard_normal((n_draws, utility.size)))
-    winners = (totals[:, None, :] + grid[None, :, :]).argmax(2)   # (D, B)
-    util = utility[winners].mean(0)                                # (B,)
-    # Ties are common and real: if a voter cannot change the outcome, every
-    # ballot is equally good.  Break the tie toward the honest ballot (voters
-    # are assumed to have no reason to misrepresent when it costs nothing),
-    # otherwise pick uniformly at random.
-    best = np.flatnonzero(util >= util.max() - 1e-9)
-    if honest is not None and best.size > 1:
-        # int, not uint8: subtracting unsigned ballots wraps (0 - 5 -> 251), which
-        # silently made "vote as little as possible" the closest-to-honest choice.
-        dist = np.abs(grid[best].astype(int) - honest.astype(int)).sum(1)
-        best = best[[int(np.argmin(dist))]] if dist.min() == 0 else best[dist == dist.min()]
-    return int(best[rng.integers(best.size)])
+    profiles = np.atleast_2d(profiles)
+    idx = rng.integers(0, len(profiles), size=(n_draws, n_others))
+    return profiles[idx]
 
 
-def best_response(utilities, ballots, grid, poll_size=None, n_draws=32, rng=None,
-                  kind="score"):
-    """Simultaneous best response for every voter. Returns (V,) grid indices."""
-    rng = np.random.default_rng(rng)
-    out = np.empty(len(utilities), dtype=int)
+# ------------------------------------------------------------- decisions
+
+def expected_utility(utility, profiles, grid):
+    """(B,) expected utility of each ballot given opponent profiles (D, V-1, C)."""
+    totals = profiles.sum(1)[:, None, :] + grid[None, :, :]      # (D, B, C)
+    winners = totals.argmax(2)                                    # (D, B)
+    return utility[winners].mean(0)
+
+
+def best_ballot(utility, profiles, grid, rng):
+    """(index, tied?) — a utility-maximising ballot, ties broken at random."""
+    util = expected_utility(utility, profiles, grid)
+    best = np.flatnonzero(util >= util.max() - 1e-12)
+    return int(best[rng.integers(best.size)]), best.size > 1
+
+
+def best_response(utilities, profiles, grid, rng):
+    out = np.empty(len(utilities), dtype=np.int64)
+    ties = np.empty(len(utilities), dtype=bool)
     for v in range(len(utilities)):
-        others = np.delete(ballots, v, axis=0)
-        out[v] = best_ballot(utilities[v], others, grid,
-                             poll_size=poll_size, n_draws=n_draws, rng=rng,
-                             honest=honest_ballots(utilities[v][None], kind)[0])
-    return out
+        out[v], ties[v] = best_ballot(utilities[v], profiles[v], grid, rng)
+    return out, ties
 
 
-def iterate(utilities, grid, rounds=10, poll_size=None, n_draws=32, kind="score",
-            max_score=5, order="sequential", verbose=False, rng=None):
+def iterate(utilities, grid, rounds=6, belief="from_profile", n_draws=256,
+            kind="score", max_score=5, verbose=False, rng=None):
     """Best-response dynamics over the voter population.
 
-    order="sequential" updates one voter at a time (Gauss-Seidel), the standard
-    route to a Nash equilibrium; "simultaneous" updates everyone at once, which
-    overshoots.  Returns ballot profiles per round, starting from honest.
+    belief="from_profile"  the voter reasons about what the others are writing
+                           (mean field / polling; the informed conditions)
+    belief="uniform"       the voter has no information at all; a flat prior
+                           over legal ballots, independent of the realised
+                           profile.  One round is then a complete answer, since
+                           the belief does not move.
     """
     rng = np.random.default_rng(rng)
-    ballots = honest_ballots(utilities, kind=kind, max_score=max_score).astype(np.uint8)
-    honest = ballots.copy()
-    history = [ballots.copy()]
+    ballots = honest_ballots(utilities, kind=kind, max_score=max_score)
+    n_v = len(utilities)
+    history, tie_rate = [ballots.copy()], []
     for r in range(rounds):
-        if order == "sequential":
-            for v in rng.permutation(len(utilities)):
-                others = np.delete(ballots, v, axis=0)
-                ballots[v] = grid[best_ballot(utilities[v], others, grid,
-                                              poll_size=poll_size,
-                                              n_draws=n_draws, rng=rng,
-                                              honest=honest[v])]
+        if belief in ("uniform", "bernoulli"):
+            builder = belief_uniform if belief == "uniform" else belief_bernoulli
+            profiles = [builder(n_draws, n_v - 1, grid, rng) for _ in range(n_v)]
         else:
-            ballots = grid[best_response(utilities, ballots, grid,
-                                         poll_size=poll_size, n_draws=n_draws,
-                                         rng=rng)].astype(np.uint8)
+            profiles = [belief_from_profile(np.delete(ballots, v, 0), n_draws, n_v - 1, grid, rng)
+                        for v in range(n_v)]
+        idx, ties = best_response(utilities, profiles, grid, rng)
+        ballots = grid[idx]
         history.append(ballots.copy())
+        tie_rate.append(float(ties.mean()))
         if verbose:
-            print(f"round {r+1}: mean |ballot - honest| = "
-                  f"{np.abs(ballots.astype(int) - honest).mean():.2f}")
-    return history
+            print(f"round {r+1}: ties {ties.mean():.0%}")
+    return history, tie_rate

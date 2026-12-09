@@ -48,3 +48,33 @@ bug-driven conclusion, so it should be re-checked before being believed (see ope
   model would give them a prior that does not depend on the realised profile.
 - **No mixed equilibria are represented** — only pure profiles reached by best-response
   dynamics. If cycles appear, the correct object is a distribution over profiles.
+
+## Simplest condition (2026-12-09)
+
+`9 voters, 5 candidates, approval ballots, no information about the other voters or the
+distribution of their behaviour.` Voters enumerate all 32 approval ballots and pick the one
+maximising expected utility against a flat prior (each opponent's ballot uniform over the 32,
+i.e. independent coin flips per candidate). One-shot: the belief does not move, so no dynamics.
+No behavioural tie-break — ties are resolved uniformly at random and counted.
+
+200 elections, seed 20261209:
+
+| quantity | honest approval | strategic (no information) |
+|---|---|---|
+| SUE | 92.4 (sd 17.5) | 92.1 (sd 18.9) |
+| CE (elections with a CW, n=194) | 67.5 | 74.7 |
+| votes the utilitarian winner | — | 75.0 % |
+| approvals per ballot | — | 2.16 (sd 0.29) |
+| approves own favourite | — | 100 % |
+| mean utility of approved / rejected | — | 0.89 / 0.24 |
+| tie rate | — | 0.0 % |
+
+Reading: with no information the optimal approval ballot is a sharp threshold - approve your
+favourite plus roughly one more, reject the rest - and it is *not* more exploitative than
+honest voting on SUE, though it does elect the Condorcet winner 7 points more often. Zero ties,
+so the tie-break question is moot for this condition.
+
+The one assumption that cannot be avoided: a voter with "no information" still needs a prior.
+Flat over legal ballots is the maximum-entropy choice; `belief_bernoulli` is the same thing for
+5 candidates (independent coin flips). A voter who instead assumed others vote honestly would
+be a different, and arguably less neutral, condition.
