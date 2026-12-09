@@ -19,6 +19,7 @@ from experiments.ann.harness import (make_elections, sue, ce, condorcet_winners,
                                      utility_winners)
 from experiments.ann.voters import ballot_grid
 from experiments.ann.run_simple import run, SEED, N_VOTERS, N_CANDS
+from experiments.ann.run_population import run as run_population
 
 COLS = ["id", "ballot", "system", "voters", "cands", "elections", "electorate",
         "dims", "disp", "corr", "strategy", "information", "tiebreak",
@@ -35,12 +36,14 @@ SHORT = {
     "system": {"approval": "AV", "plurality (FPTP)": "FPTP"},
     "electorate": {"2-D normal spatial": "2D"},
     "strategy": {"own-utility max": "util max",
+                 "equilibrium (population model)": "equil pop",
                  "mean threshold (Merrill 1984)": "mean thr",
                  "median threshold (= vote for 2)": "median thr",
                  "scale midpoint (0.5)": "mid 0.5",
                  "vote for 2 (fixed)": "vote 2", "vote for 3 (fixed)": "vote 3",
                  "honest (vote favourite)": "honest"},
-    "information": {"none (flat prior)": "none"},
+    "information": {"none (flat prior)": "none",
+                    "model of distribution": "dist model"},
     "tiebreak": {"uniform random": "random", "n/a": "-"},
 }
 
@@ -101,6 +104,16 @@ def build(n_elections=1000, n_draws=2000):
     rows.append({**BASE, "elections": n_elections, "ballot": "single-mark",
                  "system": "plurality (FPTP)", "strategy": "honest (vote favourite)",
                  "information": "-", "tiebreak": "n/a", **evaluate(single, U)})
+
+    # E8 - voters know a model of the preference distribution and assume the
+    # others reason the same way (symmetric equilibrium belief); no polling.
+    pop = run_population(n_elections=n_elections, rounds=5)
+    rows.append({**BASE, "elections": n_elections, "ballot": "approval",
+                 "system": "approval", "strategy": "equilibrium (population model)",
+                 "information": "model of distribution",
+                 "tiebreak": "uniform random",
+                 "sue": pop["sue"], "ce": pop["ce"], "n_ce": pop["n_ce"],
+                 "uw": pop["uw"]})
 
     for i, r in enumerate(rows, start=1):
         r["id"] = f"E{i}"

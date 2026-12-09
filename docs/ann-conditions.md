@@ -102,3 +102,24 @@ utility maximisation under ignorance. Both are strategies, and the comparison is
 the optimizer matches the heuristic on utility (91.9 vs 91.5) and beats it on Condorcet
 consistency (68.4 vs 61.2), which is the opposite trade-off from median/top-2 voting
 (better CE, worse SUE).
+
+## E8: voters know a model of the distribution (still no polling)
+
+E1's ballot is *exactly* optimal for its belief — brute force over 32 approval ballots, no search.
+The belief is therefore the only thing worth varying, and E8 varies it: voters know they are drawn
+from a 2-D spatial electorate and assume the other voters reason the same way. The belief is the
+population's own strategy distribution, found by fitting a reference population of 300 voters to a
+fixed point (best-responding to itself; stable from round 3: 1.68 -> 1.70 approvals per ballot).
+Nobody sees another voter's actual ballot.
+
+| | E1 flat prior | E8 model of distribution |
+|---|---|---|
+| approvals per ballot | 2.14 | 1.70 |
+| SUE | 91.9 | 86.5 |
+| CE | 68.4 | 62.8 |
+| elects utilitarian winner | 73.3 % | 65.7 % |
+
+Knowing more makes them *worse off*. Believing the others are strategic, voters approve fewer
+candidates (1.70 vs 2.14) and free-ride on other people's approvals, which degrades every outcome
+measure. This is the first condition here where information is a liability, and it is the mirror
+image of the Weber/Merrill result: their k* = m/2 was derived assuming *sincere* others.

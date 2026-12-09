@@ -11,3 +11,4 @@ All rows paired on the same elections (seed 20261209), SUE and CE in percent. Ea
 | E5 | appr | AV | 9 | 5 | 1000 | 2D | 2 | 1.0 | 0.0 | vote 2 | - | - | 87.3 | 70.2 | 952 | 67.9 |
 | E6 | appr | AV | 9 | 5 | 1000 | 2D | 2 | 1.0 | 0.0 | vote 3 | - | - | 82.6 | 53.2 | 952 | 57.1 |
 | E7 | 1-mark | FPTP | 9 | 5 | 1000 | 2D | 2 | 1.0 | 0.0 | honest | - | - | 72.9 | 68.3 | 952 | 57.6 |
+| E8 | appr | AV | 9 | 5 | 1000 | 2D | 2 | 1.0 | 0.0 | equil pop | dist model | random | 86.5 | 62.8 | 952 | 65.7 |
