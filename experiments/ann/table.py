@@ -53,6 +53,13 @@ def build(n_elections=1000, n_draws=2000):
                      strategy="median threshold", information="-",
                      **evaluate(median, U)))
 
+    # --- approval, scale-midpoint heuristic (the other reading of "midpoint utility")
+    mid = [(u > 0.5).astype(int) for u in U]
+    rows.append(dict(ballot="approval", system="approval", voters=N_VOTERS,
+                     cands=N_CANDS, elections=n_elections,
+                     strategy="scale midpoint (0.5)", information="-",
+                     **evaluate(mid, U)))
+
     # --- approval, self-interested voters (experiment 1)
     res = run(n_elections=n_elections, n_draws=n_draws)
     played = [r for r in res]
