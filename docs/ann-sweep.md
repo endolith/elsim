@@ -1,10 +1,10 @@
-# V x M sweep (approval, no information)
+# V x C sweep (approval, no information)
 
 One-shot best response to a flat prior (E1's strategy) against reference strategies, 1000 elections per cell, 2-D spatial electorate.
 
 ## SUE %
 
-| V \ M | 3 | 5 | 7 | 9 |
+| V \ C | 3 | 5 | 7 | 9 |
 |---|---|---|---|---|
 | 3 | 91.8 | 88.4 | 84.9 | 85.4 |
 | 5 | 90.6 | 88.1 | 86.3 | 86.9 |
@@ -14,7 +14,7 @@ One-shot best response to a flat prior (E1's strategy) against reference strateg
 
 ## CE %
 
-| V \ M | 3 | 5 | 7 | 9 |
+| V \ C | 3 | 5 | 7 | 9 |
 |---|---|---|---|---|
 | 3 | 86.0 | 67.6 | 53.3 | 49.0 |
 | 5 | 81.1 | 65.2 | 53.6 | 47.9 |
@@ -24,7 +24,7 @@ One-shot best response to a flat prior (E1's strategy) against reference strateg
 
 ## approvals per ballot
 
-| V \ M | 3 | 5 | 7 | 9 |
+| V \ C | 3 | 5 | 7 | 9 |
 |---|---|---|---|---|
 | 3 | 1.2 | 1.8 | 2.4 | 2.9 |
 | 5 | 1.3 | 2.0 | 2.6 | 3.2 |
@@ -34,7 +34,7 @@ One-shot best response to a flat prior (E1's strategy) against reference strateg
 
 ## Reference strategies (SUE %)
 
-| V | M | util max | mean thr | median thr |
+| V | C | util max | mean thr | median thr |
 |---|---|---|---|---|
 | 3 | 3 | 91.8 | 91.2 | 84.1 |
 | 3 | 5 | 88.4 | 82.1 | 83.9 |

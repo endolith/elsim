@@ -123,3 +123,37 @@ Knowing more makes them *worse off*. Believing the others are strategic, voters 
 candidates (1.70 vs 2.14) and free-ride on other people's approvals, which degrades every outcome
 measure. This is the first condition here where information is a liability, and it is the mirror
 image of the Weber/Merrill result: their k* = m/2 was derived assuming *sincere* others.
+
+## E9/E10: polling (and why these two rows are provisional)
+
+Voters see a random sample of the other voters' actual ballots — 3 of 8 (E9), all 8 (E10) — and
+impute the rest. Because the belief now depends on what people are writing, this is a dynamic:
+sequential best-response rounds, fictitious play (each voter responds to a random past round, not
+to the current snapshot; responding to the snapshot cycles badly).
+
+| | E1 flat prior | E8 dist model | E9 poll(3) | E10 full info |
+|---|---|---|---|---|
+| SUE | 91.9 | 86.5 | 61.9 | 21.2 |
+| CE | 68.4 | 62.8 | 54.9 | 32.6 |
+| elects UW | 73.3 % | 65.7 % | 50.0 % | 30.0 % |
+
+**Provisional.** Round-by-round SUE for E10 runs 5 → 29 with fictitious play and 44 → 60 with
+snapshot best response: the answer depends on the update rule, so no single number is an
+equilibrium yet. Treat the direction — information is disastrous for approval voting — as the
+finding, and the magnitudes as unsettled. The correct object is a mixed-strategy equilibrium
+(regret minimisation / CFR over the 32-ballot space per voter), not iterated pure best response.
+
+## Why Weber's k* = C/2 differs from what the optimizer does
+
+Weber's effectiveness formulas are independent of the number of voters (large-electorate limit) and
+assume utilities i.i.d. across candidates (impartial culture), with every voter using the same fixed
+k. Under exactly those assumptions the optimizer converges to his answer:
+
+| C | optimiser's approvals, V = 9 | V = 25 | V = 101 | V = 501 | Weber k* |
+|---|---|---|---|---|---|
+| 3 | 1.67 | 1.40 | 1.45 | 1.45 | 1.5 |
+| 5 | 2.00 | 2.16 | 2.35 | 2.64 | 2.5 |
+| 9 | 3.44 | 3.92 | 4.30 | 4.57 | 4.5 |
+
+With spatial (correlated) utilities the same sweep gives ~0.46·C rather than 0.50·C, because
+correlated utilities make marginal approvals less valuable.

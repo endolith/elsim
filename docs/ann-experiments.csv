@@ -7,3 +7,5 @@ E5,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,vote for 2 (fixed),-,
 E6,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,vote for 3 (fixed),-,n/a,82.59154736778981,53.15126050420168,952,57.099999999999994
 E7,single-mark,plurality (FPTP),9,5,1000,2-D normal spatial,2,1.0,0.0,honest (vote favourite),-,n/a,72.87913351158143,68.27731092436974,952,57.599999999999994
 E8,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,equilibrium (population model),model of distribution,uniform random,86.54610955155519,62.81512605042017,952,65.7
+E9,approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),poll(3),uniform random,61.943470433712584,54.861111111111114,288,50.0
+E10,approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),full,uniform random,21.16632313787479,32.638888888888886,288,30.0

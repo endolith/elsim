@@ -20,11 +20,12 @@ from experiments.ann.harness import (make_elections, sue, ce, condorcet_winners,
 from experiments.ann.voters import ballot_grid
 from experiments.ann.run_simple import run, SEED, N_VOTERS, N_CANDS
 from experiments.ann.run_population import run as run_population
+from experiments.ann.run_poll import run as run_poll
 
 COLS = ["id", "ballot", "system", "voters", "cands", "elections", "electorate",
         "dims", "disp", "corr", "strategy", "information", "tiebreak",
         "sue", "ce", "n_ce", "uw"]
-DISPLAY = {"id": "#", "ballot": "ballot", "voters": "V", "cands": "M",
+DISPLAY = {"id": "#", "ballot": "ballot", "voters": "V", "cands": "C",
            "elections": "elec", "information": "info", "system": "rule",
            "electorate": "pref", "dims": "dims", "disp": "disp", "corr": "corr",
            "strategy": "strategy", "tiebreak": "ties",
@@ -37,6 +38,7 @@ SHORT = {
     "electorate": {"2-D normal spatial": "2D"},
     "strategy": {"own-utility max": "util max",
                  "equilibrium (population model)": "equil pop",
+                 "util max (poll)": "util max",
                  "mean threshold (Merrill 1984)": "mean thr",
                  "median threshold (= vote for 2)": "median thr",
                  "scale midpoint (0.5)": "mid 0.5",
@@ -114,6 +116,17 @@ def build(n_elections=1000, n_draws=2000):
                  "tiebreak": "uniform random",
                  "sue": pop["sue"], "ce": pop["ce"], "n_ce": pop["n_ce"],
                  "uw": pop["uw"]})
+
+    # E9/E10 - polling: voters see a sample of the others' actual ballots.
+    # Fictitious play (best response to the history of play) because best
+    # response to the current snapshot cycles.  Rounds still noisy.
+    for k, label in ((3, "poll(3)"), (8, "full")):
+        r = run_poll(n_elections=300, poll_size=k, rounds=6)
+        rows.append({**BASE, "elections": 300, "ballot": "approval",
+                     "system": "approval", "strategy": "util max (poll)",
+                     "information": label, "tiebreak": "uniform random",
+                     "sue": r["sue"], "ce": r["ce"], "n_ce": r["n_ce"],
+                     "uw": r["uw"]})
 
     for i, r in enumerate(rows, start=1):
         r["id"] = f"E{i}"

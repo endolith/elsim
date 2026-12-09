@@ -76,7 +76,7 @@ def main(vs=(3, 5, 9, 15, 25), ms=(3, 5, 7, 9), n_elections=1000, n_draws=500):
     for V, M in itertools.product(vs, ms):
         r = run_point(V, M, n_elections=n_elections, n_draws=n_draws)
         for s, d in r.items():
-            rows.append(dict(V=V, M=M, strategy=s, elections=n_elections,
+            rows.append(dict(V=V, C=M, strategy=s, elections=n_elections,
                              **{k: d[k] for k in ("approvals", "sue", "ce", "uw", "n_ce")}))
         print(f"# {V}x{M} done {time.time()-t0:.0f}s", flush=True)
 
@@ -94,7 +94,7 @@ def main(vs=(3, 5, 9, 15, 25), ms=(3, 5, 7, 9), n_elections=1000, n_draws=500):
         for V in vs:
             cells = []
             for M in ms:
-                v = [r[metric] for r in rows if r["V"] == V and r["M"] == M
+                v = [r[metric] for r in rows if r["V"] == V and r["C"] == M
                      and r["strategy"] == "util max"][0]
                 cells.append(f"{v:.1f}")
             md += f"| {V} | " + " | ".join(cells) + " |\n"
@@ -102,7 +102,7 @@ def main(vs=(3, 5, 9, 15, 25), ms=(3, 5, 7, 9), n_elections=1000, n_draws=500):
     md += "## Reference strategies (SUE %)\n\n| V | M | " + " | ".join(s for s in ("util max", "mean thr", "median thr")) + " |\n|---|---|---|---|---|\n"
     for V in vs:
         for M in ms:
-            cells = [f"{[r["sue"] for r in rows if r["V"]==V and r["M"]==M and r["strategy"]==s][0]:.1f}"
+            cells = [f"{[r["sue"] for r in rows if r["V"]==V and r["C"]==M and r["strategy"]==s][0]:.1f}"
                      for s in ("util max", "mean thr", "median thr")]
             md += f"| {V} | {M} | " + " | ".join(cells) + " |\n"
     open("docs/ann-sweep.md", "w").write(md)
