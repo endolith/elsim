@@ -15,24 +15,8 @@ from __future__ import annotations
 
 import numpy as np
 
-from elsim.strategies import honest_normed_scores
-
-
-def ballot_grid(n_cands, max_score=5, kind="score"):
-    """Every ballot a voter may submit, shape (B, n_cands)."""
-    if kind == "score":
-        grids = np.meshgrid(*[np.arange(max_score + 1)] * n_cands, indexing="ij")
-    elif kind == "approval":
-        grids = np.meshgrid(*[np.arange(2)] * n_cands, indexing="ij")
-    else:
-        raise ValueError(kind)
-    return np.stack(grids, -1).reshape(-1, n_cands).astype(np.int64)
-
-
-def honest_ballots(utilities, kind="score", max_score=5):
-    if kind == "score":
-        return np.asarray(honest_normed_scores(utilities, max_score=max_score)).astype(np.int64)
-    return (utilities > utilities.mean(1, keepdims=True)).astype(np.int64)
+from experiments.ann.core import (ballot_grid, best_ballot as _core_best,
+                                  expected_utility, honest_ballots)
 
 
 # ---------------------------------------------------------------- beliefs
@@ -63,18 +47,11 @@ def belief_from_profile(profiles, n_draws, n_others, grid, rng):
 
 # ------------------------------------------------------------- decisions
 
-def expected_utility(utility, profiles, grid):
-    """(B,) expected utility of each ballot given opponent profiles (D, V-1, C)."""
-    totals = profiles.sum(1)[:, None, :] + grid[None, :, :]      # (D, B, C)
-    winners = totals.argmax(2)                                    # (D, B)
-    return utility[winners].mean(0)
-
-
 def best_ballot(utility, profiles, grid, rng):
-    """(index, tied?) — a utility-maximising ballot, ties broken at random."""
-    util = expected_utility(utility, profiles, grid)
-    best = np.flatnonzero(util >= util.max() - 1e-12)
-    return int(best[rng.integers(best.size)]), best.size > 1
+    """(index, tied?) — the best ballot for one voter; ties broken at random."""
+    row = expected_utility(np.asarray(utility, float)[None, :], profiles, grid)[0]
+    tied = row.size - 1 > int(np.sum(row >= row.max() - 1e-12)) - 1
+    return _core_best(row, rng), bool(np.sum(row >= row.max() - 1e-12) > 1)
 
 
 def best_response(utilities, profiles, grid, rng):

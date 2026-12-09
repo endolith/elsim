@@ -20,28 +20,14 @@ from experiments.ann.voters import ballot_grid, honest_ballots
 from experiments.ann.run_simple import SEED, N_VOTERS, N_CANDS, N_ELECTIONS, N_DRAWS
 
 
-def expected_utility_matrix(U, profiles, grid, chunk=64):
-    """(V, B) expected utility of every ballot for every voter.
-
-    `profiles` (D, n_others, C) are hypothetical opponent profiles; they are the
-    same for all voters (exchangeable), so the winner array is shared.
-    """
-    totals = profiles.sum(1)                                   # (D, C)
-    winners = (totals[:, None, :] + grid[None, :, :]).argmax(2)  # (D, B)
-    out = np.empty((len(U), grid.shape[0]))
-    for i in range(0, len(U), chunk):
-        out[i:i + chunk] = U[i:i + chunk][:, winners].mean(1)
-    return out
-
+from experiments.ann.core import expected_utility as expected_utility_matrix
 
 def pick(util_matrix, rng):
-    """argmax per voter, ties broken uniformly at random."""
-    best = util_matrix.max(1, keepdims=True)
-    tie = util_matrix >= best - 1e-12
-    # random choice among ties: rank uniforms, mask out non-ties
-    r = rng.random(util_matrix.shape)
-    r[~tie] = -1
-    return r.argmax(1), tie.sum(1) > 1
+    """argmax per voter, ties uniform. Returns (indices, tied?)."""
+    from experiments.ann.core import best_ballot
+    idx = np.array([best_ballot(row, rng) for row in util_matrix])
+    tied = np.array([np.sum(row >= row.max() - 1e-12) > 1 for row in util_matrix])
+    return idx, tied
 
 
 def fit_population(n_pop=300, rounds=5, n_draws=2000, n_cands=N_CANDS,
