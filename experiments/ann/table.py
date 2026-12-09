@@ -23,10 +23,10 @@ from experiments.ann.run_population import run as run_population
 from experiments.ann.run_poll import run as run_poll
 from experiments.ann.cfr import run as run_cfr
 
-COLS = ["id", "ballot", "system", "voters", "cands", "elections", "electorate",
-        "dims", "disp", "corr", "strategy", "information", "tiebreak",
-        "sue", "ce", "n_ce", "uw"]
-DISPLAY = {"id": "#", "ballot": "ballot", "voters": "V", "cands": "C",
+COLS = ["id", "status", "ballot", "system", "voters", "cands", "elections",
+        "electorate", "dims", "disp", "corr", "strategy", "information",
+        "tiebreak", "sue", "ce", "n_ce", "uw"]
+DISPLAY = {"id": "#", "status": "status", "ballot": "ballot", "voters": "V", "cands": "C",
            "elections": "elec", "information": "info", "system": "rule",
            "electorate": "pref", "dims": "dims", "disp": "disp", "corr": "corr",
            "strategy": "strategy", "tiebreak": "ties",
@@ -34,6 +34,9 @@ DISPLAY = {"id": "#", "ballot": "ballot", "voters": "V", "cands": "C",
 
 # Short forms for the markdown table; the CSV keeps the full descriptions.
 SHORT = {
+    "status": {"ok (counting only)": "ok", "ok (3 methods agree)": "ok",
+               "ok (matches CFR)": "ok", "ok (equilibrium)": "ok",
+               "PROVISIONAL (dynamics)": "PROV"},
     "ballot": {"approval": "appr", "single-mark": "1-mark"},
     "system": {"approval": "AV", "plurality (FPTP)": "FPTP"},
     "electorate": {"2-D normal spatial": "2D"},
@@ -72,6 +75,7 @@ def build(n_elections=1000, n_draws=2000):
 
     def add(strategy, ballots, information="-", tiebreak="n/a", **extra):
         rows.append({**BASE, "elections": n_elections, "ballot": "approval",
+                     "status": "ok (counting only)",
                      "system": "approval", "strategy": strategy,
                      "information": information, "tiebreak": tiebreak,
                      **evaluate(ballots, U), **extra})
@@ -79,6 +83,7 @@ def build(n_elections=1000, n_draws=2000):
     # E1 - the first condition specified: self-interested voters, no information.
     res = run(n_elections=n_elections, n_draws=n_draws)
     rows.append({**BASE, "elections": n_elections, "ballot": "approval",
+                 "status": "ok (3 methods agree)",
                  "system": "approval", "strategy": "own-utility max",
                  "information": "none (flat prior)", "tiebreak": "uniform random",
                  "sue": float(np.nanmean([r["sue_played"] for r in res])),
@@ -105,7 +110,8 @@ def build(n_elections=1000, n_draws=2000):
         b = np.zeros((u.shape[0], N_CANDS), dtype=int)
         b[np.arange(u.shape[0]), r[:, 0]] = 1
         single.append(b)
-    rows.append({**BASE, "elections": n_elections, "ballot": "single-mark",
+    rows.append({**BASE, "elections": n_elections, "status": "ok (counting only)",
+                 "ballot": "single-mark",
                  "system": "plurality (FPTP)", "strategy": "honest (vote favourite)",
                  "information": "-", "tiebreak": "n/a", **evaluate(single, U)})
 
@@ -113,6 +119,7 @@ def build(n_elections=1000, n_draws=2000):
     # others reason the same way (symmetric equilibrium belief); no polling.
     pop = run_population(n_elections=n_elections, rounds=5)
     rows.append({**BASE, "elections": n_elections, "ballot": "approval",
+                 "status": "ok (matches CFR)",
                  "system": "approval", "strategy": "equilibrium (population model)",
                  "information": "model of distribution",
                  "tiebreak": "uniform random",
@@ -125,6 +132,7 @@ def build(n_elections=1000, n_draws=2000):
     for k, label in ((3, "poll(3)"), (8, "full")):
         r = run_poll(n_elections=300, poll_size=k, rounds=6)
         rows.append({**BASE, "elections": 300, "ballot": "approval",
+                     "status": "PROVISIONAL (dynamics)",
                      "system": "approval", "strategy": "util max (poll)",
                      "information": label, "tiebreak": "uniform random",
                      "sue": r["sue"], "ce": r["ce"], "n_ce": r["n_ce"],
@@ -133,6 +141,7 @@ def build(n_elections=1000, n_draws=2000):
     # E11 - symmetric mixed equilibrium by regret matching (CFR), no information.
     eq = run_cfr(n_elections=300, iters=400)
     rows.append({**BASE, "elections": 300, "ballot": "approval",
+                 "status": "ok (equilibrium)",
                  "system": "approval", "strategy": "equilibrium (CFR)",
                  "information": "model of distribution", "tiebreak": "mixed",
                  "sue": eq["sue"], "ce": eq["ce"], "n_ce": eq["n_ce"],

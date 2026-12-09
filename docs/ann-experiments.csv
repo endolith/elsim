@@ -1,12 +1,12 @@
-id,ballot,system,voters,cands,elections,electorate,dims,disp,corr,strategy,information,tiebreak,sue,ce,n_ce,uw
-E1,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,own-utility max,none (flat prior),uniform random,91.87202517529649,68.38235294117646,952,73.3
-E2,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,mean threshold (Merrill 1984),-,n/a,91.48223612752594,61.23949579831933,952,69.1
-E3,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,median threshold (= vote for 2),-,n/a,87.32029800017814,70.16806722689076,952,67.9
-E4,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,scale midpoint (0.5),-,n/a,90.66828782427214,59.45378151260504,952,69.19999999999999
-E5,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,vote for 2 (fixed),-,n/a,87.32029800017814,70.16806722689076,952,67.9
-E6,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,vote for 3 (fixed),-,n/a,82.59154736778981,53.15126050420168,952,57.099999999999994
-E7,single-mark,plurality (FPTP),9,5,1000,2-D normal spatial,2,1.0,0.0,honest (vote favourite),-,n/a,72.87913351158143,68.27731092436974,952,57.599999999999994
-E8,approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,equilibrium (population model),model of distribution,uniform random,86.54610955155519,62.81512605042017,952,65.7
-E9,approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),poll(3),uniform random,61.943470433712584,54.861111111111114,288,50.0
-E10,approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),full,uniform random,21.16632313787479,32.638888888888886,288,30.0
-E11,approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,equilibrium (CFR),model of distribution,mixed,81.9434342903287,65.01766784452296,283,62.0
+id,status,ballot,system,voters,cands,elections,electorate,dims,disp,corr,strategy,information,tiebreak,sue,ce,n_ce,uw
+E1,ok (3 methods agree),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,own-utility max,none (flat prior),uniform random,91.87202517529649,68.38235294117646,952,73.3
+E2,ok (counting only),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,mean threshold (Merrill 1984),-,n/a,91.48223612752594,61.23949579831933,952,69.1
+E3,ok (counting only),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,median threshold (= vote for 2),-,n/a,87.32029800017814,70.16806722689076,952,67.9
+E4,ok (counting only),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,scale midpoint (0.5),-,n/a,90.66828782427214,59.45378151260504,952,69.19999999999999
+E5,ok (counting only),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,vote for 2 (fixed),-,n/a,87.32029800017814,70.16806722689076,952,67.9
+E6,ok (counting only),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,vote for 3 (fixed),-,n/a,82.59154736778981,53.15126050420168,952,57.099999999999994
+E7,ok (counting only),single-mark,plurality (FPTP),9,5,1000,2-D normal spatial,2,1.0,0.0,honest (vote favourite),-,n/a,72.87913351158143,68.27731092436974,952,57.599999999999994
+E8,ok (matches CFR),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,equilibrium (population model),model of distribution,uniform random,86.54610955155519,62.81512605042017,952,65.7
+E9,PROVISIONAL (dynamics),approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),poll(3),uniform random,61.943470433712584,54.861111111111114,288,50.0
+E10,PROVISIONAL (dynamics),approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),full,uniform random,21.16632313787479,32.638888888888886,288,30.0
+E11,ok (equilibrium),approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,equilibrium (CFR),model of distribution,mixed,81.9434342903287,65.01766784452296,283,62.0
