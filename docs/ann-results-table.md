@@ -14,3 +14,4 @@ All rows paired on the same elections (seed 20261209), SUE and CE in percent. Ea
 | E8 | appr | AV | 9 | 5 | 1000 | 2D | 2 | 1.0 | 0.0 | equil pop | dist model | random | 86.5 | 62.8 | 952 | 65.7 |
 | E9 | appr | AV | 9 | 5 | 300 | 2D | 2 | 1.0 | 0.0 | util max | poll(3) | random | 61.9 | 54.9 | 288 | 50.0 |
 | E10 | appr | AV | 9 | 5 | 300 | 2D | 2 | 1.0 | 0.0 | util max | full | random | 21.2 | 32.6 | 288 | 30.0 |
+| E11 | appr | AV | 9 | 5 | 300 | 2D | 2 | 1.0 | 0.0 | CFR eq | dist model | mixed | 32.6 | 33.0 | 283 | 31.1 |

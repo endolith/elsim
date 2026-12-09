@@ -157,3 +157,35 @@ k. Under exactly those assumptions the optimizer converges to his answer:
 
 With spatial (correlated) utilities the same sweep gives ~0.46·C rather than 0.50·C, because
 correlated utilities make marginal approvals less valuable.
+
+## E11: the equilibrium collapses, and why that is not a bug
+
+CFR (regret matching, mean-field, 32 ballots per voter, 9 voters) converges: the regret gap
+between the mixed strategy and its best response is 4e-4, so this *is* the equilibrium of the
+no-information game as specified. It gives SUE 32.6 / CE 33.0, against 91.9 for E1's one-shot
+best response to a flat prior.
+
+The cause is in the equilibrium itself: the strategy has **support of 16 ballots** with a top
+probability of only 0.30. With eight opponents, a single voter's ballot rarely changes the winner,
+so most ballots are very nearly equally good (regret gap 4e-4 across the whole population). When
+every action is almost equally good, mixing is optimal — and nine voters mixing over 16 ballots
+each produce an outcome that is largely noise.
+
+That means the small-electorate problem is **degenerate**: the equilibrium is unique as a
+distribution but the *outcome* is dominated by the mixing, and any result depends on how
+indifference is resolved. E1 resolved it by having the voter pick a definite best ballot (ties
+broken at random only among exactly-equal actions); E11 resolves it with a full mixed equilibrium;
+they disagree by 60 points of SUE and neither is wrong.
+
+Two ways out, both legitimate, both worth running:
+
+1. **Give voters beliefs with noise** — a poll of k of the V-1 ballots, with the rest imputed. Then
+   expected utilities are strictly ranked (no exact ties), mixing stops being optimal, and the
+   equilibrium is a function again rather than a lottery. That is E9's condition, which is
+   well-posed and gives SUE ~62.
+2. **Use larger electorates**, where the payoff differences per ballot shrink further but stay
+   nonzero, so equilibrium play is sharp rather than indifferent.
+
+Until one of those is chosen, E9/E10/E11 are the same story from three angles: information and
+equilibrium reasoning cost approval voting a great deal, and the amount depends on which of several
+defensible solution concepts you pick.

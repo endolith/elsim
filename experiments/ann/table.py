@@ -21,6 +21,7 @@ from experiments.ann.voters import ballot_grid
 from experiments.ann.run_simple import run, SEED, N_VOTERS, N_CANDS
 from experiments.ann.run_population import run as run_population
 from experiments.ann.run_poll import run as run_poll
+from experiments.ann.cfr import run as run_cfr
 
 COLS = ["id", "ballot", "system", "voters", "cands", "elections", "electorate",
         "dims", "disp", "corr", "strategy", "information", "tiebreak",
@@ -39,6 +40,7 @@ SHORT = {
     "strategy": {"own-utility max": "util max",
                  "equilibrium (population model)": "equil pop",
                  "util max (poll)": "util max",
+                 "equilibrium (CFR)": "CFR eq",
                  "mean threshold (Merrill 1984)": "mean thr",
                  "median threshold (= vote for 2)": "median thr",
                  "scale midpoint (0.5)": "mid 0.5",
@@ -127,6 +129,14 @@ def build(n_elections=1000, n_draws=2000):
                      "information": label, "tiebreak": "uniform random",
                      "sue": r["sue"], "ce": r["ce"], "n_ce": r["n_ce"],
                      "uw": r["uw"]})
+
+    # E11 - symmetric mixed equilibrium by regret matching (CFR), no information.
+    eq = run_cfr(n_elections=300, iters=400)
+    rows.append({**BASE, "elections": 300, "ballot": "approval",
+                 "system": "approval", "strategy": "equilibrium (CFR)",
+                 "information": "model of distribution", "tiebreak": "mixed",
+                 "sue": eq["sue"], "ce": eq["ce"], "n_ce": eq["n_ce"],
+                 "uw": eq["uw"]})
 
     for i, r in enumerate(rows, start=1):
         r["id"] = f"E{i}"
