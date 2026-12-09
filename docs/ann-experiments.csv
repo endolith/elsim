@@ -6,9 +6,9 @@ E4,ok (counting only),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,sc
 E5,ok (counting only),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,vote for 2 (fixed),-,n/a,87.32029800017814,70.16806722689076,952,67.9
 E6,ok (counting only),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,vote for 3 (fixed),-,n/a,82.59154736778981,53.15126050420168,952,57.099999999999994
 E7,ok (counting only),single-mark,plurality (FPTP),9,5,1000,2-D normal spatial,2,1.0,0.0,honest (vote favourite),-,n/a,72.87913351158143,68.27731092436974,952,57.599999999999994
-E8,ok (matches CFR),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,equilibrium (population model),model of distribution,uniform random,86.54610955155519,62.81512605042017,952,65.7
-E9,PROVISIONAL (dynamics),approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),poll(3),uniform random,61.943470433712584,54.861111111111114,288,50.0
-E10,PROVISIONAL (dynamics),approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),full,uniform random,21.16632313787479,32.638888888888886,288,30.0
+E8,ok (matches CFR),approval,approval,9,5,1000,2-D normal spatial,2,1.0,0.0,equilibrium (population model),model of distribution,uniform random,85.6462861864228,62.81512605042017,952,65.3
+E9,PROVISIONAL (dynamics),approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),poll(3),uniform random,62.2638201563605,53.81944444444444,288,51.333333333333336
+E10,PROVISIONAL (dynamics),approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,util max (poll),full,uniform random,23.51850577746906,33.68055555555556,288,31.333333333333332
 E11,ok (equilibrium),approval,approval,9,5,300,2-D normal spatial,2,1.0,0.0,equilibrium (CFR),model of distribution,mixed,81.9434342903287,65.01766784452296,283,62.0
 E12,ok,approval,approval,9,5,1000,1-D normal spatial,1,1.0,0.0,own-utility max,none (flat prior),uniform random,84.53726424061644,52.5,1000,54.1
 E13,ok,approval,approval,9,5,1000,IC (iid uniform),0,1.0,0.0,own-utility max,none (flat prior),uniform random,80.36260859802486,71.39208173690932,783,66.9
@@ -17,3 +17,9 @@ E15,ok,score (0-5),score,9,5,500,1-D normal spatial,1,1.0,0.0,own-utility max,no
 E16,ok,score (0-5),score,9,5,500,IC (iid uniform),0,1.0,0.0,own-utility max,none (flat prior),uniform random,78.15960373761493,68.36734693877551,392,65.4
 E17,ok (counting only),score (0-5),score,9,5,500,2-D normal spatial,2,1.0,0.0,honest (normalised),-,n/a,99.28431306124598,80.12684989429175,473,93.60000000000001
 E18,ok (counting only),score (0-5),score,9,5,500,IC (iid uniform),0,1.0,0.0,honest (normalised),-,n/a,94.36844968296685,76.78571428571429,392,83.39999999999999
+E19,ok,ranked,plurality,9,5,500,2-D normal spatial,2,1.0,0.0,honest (ranking),-,n/a,75.66021478320923,69.3446088794926,473,58.6
+E20,ok,ranked,plurality,9,5,500,2-D normal spatial,2,1.0,0.0,own-utility max,none (flat prior),uniform over co-winners,73.34187312900012,62.36786469344609,473,54.2
+E21,ok,ranked,Borda,9,5,500,2-D normal spatial,2,1.0,0.0,honest (ranking),-,n/a,96.36705592452644,85.20084566596195,473,82.4
+E22,ok,ranked,Borda,9,5,500,2-D normal spatial,2,1.0,0.0,own-utility max,none (flat prior),uniform over co-winners,90.35171879876717,70.40169133192389,473,68.4
+E23,ok,ranked,IRV,9,5,500,2-D normal spatial,2,1.0,0.0,honest (ranking),-,n/a,63.65218661208424,68.28752642706131,473,57.6
+E24,ok,ranked,IRV,9,5,500,2-D normal spatial,2,1.0,0.0,own-utility max,none (flat prior),uniform over co-winners,67.75586047609468,56.65961945031712,473,53.8

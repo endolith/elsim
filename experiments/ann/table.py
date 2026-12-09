@@ -23,6 +23,7 @@ from experiments.ann.run_population import run as run_population
 from experiments.ann.run_poll import run as run_poll
 from experiments.ann.cfr import run as run_cfr
 from experiments.ann.run_noinfo import run as run_noinfo, utilities_for
+from experiments.ann.run_ranked import run as run_ranked
 from elsim.strategies import honest_normed_scores
 
 COLS = ["id", "status", "ballot", "system", "voters", "cands", "elections",
@@ -43,8 +44,10 @@ SHORT = {
     "system": {"approval": "AV", "plurality (FPTP)": "FPTP"},
     "electorate": {"2-D normal spatial": "2D", "1-D normal spatial": "1D",
                    "IC (iid uniform)": "IC"},
-    "system": {"approval": "AV", "plurality (FPTP)": "FPTP", "score": "SV"},
+    "system": {"approval": "AV", "plurality (FPTP)": "FPTP", "score": "SV",
+               "plurality": "FPTP", "borda": "Borda", "irv": "IRV"},
     "strategy": {"own-utility max": "util max",
+                 "honest (ranking)": "honest",
                  "honest (normalised)": "honest",
                  "equilibrium (population model)": "equil pop",
                  "util max (poll)": "util max",
@@ -56,7 +59,8 @@ SHORT = {
                  "honest (vote favourite)": "honest"},
     "information": {"none (flat prior)": "none",
                     "model of distribution": "dist model"},
-    "tiebreak": {"uniform random": "random", "n/a": "-"},
+    "tiebreak": {"uniform random": "random", "n/a": "-",
+                 "uniform over co-winners": "co-win"},
 }
 
 
@@ -179,6 +183,17 @@ def build(n_elections=1000, n_draws=2000):
                      "electorate": ELECT.get(el, BASE["electorate"]),
                      "dims": BASE["dims"] if el == "2D" else 0,
                      **evaluate(ballots, U_s)})
+
+    # E19-E24: ranked ballots (plurality, Borda, IRV), honest vs self-interested.
+    for rule, label in (("plurality", "plurality"), ("borda", "Borda"), ("irv", "IRV")):
+        for strat in ("honest", "strategic"):
+            r = run_ranked(rule=rule, strategy=strat, n_elections=500)
+            rows.append({**BASE, "elections": 500, "ballot": "ranked", "system": label,
+                         "status": "ok", "strategy": "honest (ranking)" if strat == "honest"
+                         else "own-utility max",
+                         "information": "-" if strat == "honest" else "none (flat prior)",
+                         "tiebreak": "n/a" if strat == "honest" else "uniform over co-winners",
+                         "sue": r["sue"], "ce": r["ce"], "n_ce": r["n_ce"], "uw": r["uw"]})
 
     for i, r in enumerate(rows, start=1):
         r["id"] = f"E{i}"
