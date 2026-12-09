@@ -37,6 +37,8 @@ ALL_SCRIPTS = [
     'merrill_1984_table_4.py',
     'weber_1977_effectiveness_table.py',
     'weber_1977_table_4.py',
+    'smith_2022_approval_thresholds.py',
+    'smith_2006_strategic_approval_condorcet.py',
 ]
 
 # Reference results for the example scripts.
@@ -107,6 +109,17 @@ REFERENCE_VALUES = {
         'Approval': (1.2917, 1.8646, 2.4213, 2.9726, 5.6719, 8.3245,
                      10.9531, 13.5662, 16.1684),
     },
+    # Smith's page gives the shape (approvals a little below C/2) rather than
+    # a table, so these are this script's own seeded values.
+    'smith_2022_approval_thresholds.py': {
+        'approvals': (1.48, 2.44, 3.51, 4.39),
+        'threshold rule costs (1e-4)': (1.50, 4.11, 4.84, 6.71),
+        'same count %': (84.0, 71.0, 59.0, 42.5),
+    },
+    'smith_2006_strategic_approval_condorcet.py': {
+        'Condorcet efficiency %': (91.9, 94.3, 97.6),
+        'SUE %': (95.3, 94.2, 97.5),
+    },
 }
 
 # Absolute tolerance per script: percentage points for the Merrill and Weber
@@ -118,6 +131,8 @@ TOLERANCES = {
     'merrill_1984_table_4.py': 3.5,
     'weber_1977_effectiveness_table.py': 5.0,
     'weber_1977_table_4.py': 0.3,
+    'smith_2022_approval_thresholds.py': 0.1,
+    'smith_2006_strategic_approval_condorcet.py': 1.0,
 }
 
 
