@@ -23,12 +23,27 @@ from experiments.ann.run_simple import run, SEED, N_VOTERS, N_CANDS
 COLS = ["id", "ballot", "system", "voters", "cands", "elections", "electorate",
         "dims", "disp", "corr", "strategy", "information", "tiebreak",
         "sue", "ce", "n_ce", "uw"]
-DISPLAY = {"id": "#", "ballot": "ballot", "voters": "voters",
-           "cands": "cands", "elections": "elections",
-           "information": "information", "system": "voting system", "electorate": "preference model",
-           "dims": "dims", "disp": "disp", "corr": "corr",
-           "strategy": "voter strategy", "tiebreak": "tie-break",
-           "sue": "SUE", "ce": "CE", "n_ce": "n (CE)", "uw": "elects UW %"}
+DISPLAY = {"id": "#", "ballot": "ballot", "voters": "V", "cands": "M",
+           "elections": "elec", "information": "info", "system": "rule",
+           "electorate": "pref", "dims": "dims", "disp": "disp", "corr": "corr",
+           "strategy": "strategy", "tiebreak": "ties",
+           "sue": "SUE", "ce": "CE", "n_ce": "n_CE", "uw": "UW%"}
+
+# Short forms for the markdown table; the CSV keeps the full descriptions.
+SHORT = {
+    "ballot": {"approval": "appr", "single-mark": "1-mark"},
+    "system": {"approval": "AV", "plurality (FPTP)": "FPTP"},
+    "electorate": {"2-D normal spatial": "2D"},
+    "strategy": {"own-utility max": "util max",
+                 "mean threshold (Merrill 1984)": "mean thr",
+                 "median threshold (= vote for 2)": "median thr",
+                 "scale midpoint (0.5)": "mid 0.5",
+                 "vote for 2 (fixed)": "vote 2", "vote for 3 (fixed)": "vote 3",
+                 "honest (vote favourite)": "honest"},
+    "information": {"none (flat prior)": "none"},
+    "tiebreak": {"uniform random": "random", "n/a": "-"},
+}
+
 
 BASE = dict(voters=N_VOTERS, cands=N_CANDS, electorate="2-D normal spatial",
             dims=2, disp=1.0, corr=0.0)
@@ -100,7 +115,10 @@ def to_markdown(rows):
         cells = []
         for c in COLS:
             v = r[c]
-            cells.append(f"{v:.1f}" if isinstance(v, float) else str(v))
+            if isinstance(v, float):
+                cells.append(f"{v:.1f}")
+            else:
+                cells.append(SHORT.get(c, {}).get(v, str(v)))
         body += "| " + " | ".join(cells) + " |\n"
     return hdr + body
 
