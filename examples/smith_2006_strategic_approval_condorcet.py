@@ -15,20 +15,21 @@ place the threshold **between A and C**, i.e. that they know the contest is
 between those two candidates.
 
 This script applies the rule mechanically: take the two candidates with the
-most approval support, place the threshold above the worse of them (by mean
-utility), and see whether the Condorcet winner wins.  Condorcet efficiency
-lands well short of 100 %, because the top two by approval support need not be
-A and C.  Giving voters that knowledge is the missing ingredient, not a flaw in
-the proof.
+most approval support as the contenders, and have each voter approve their
+preferred one plus everyone they like at least as much (``frontrunner_ballots``
+in ``elsim.strategies``).  Condorcet efficiency comes close to the claim, 92 to
+98 %, but does not quite reach 100 %, because the two favourites by approval
+support need not be A and C.  Giving voters that knowledge is the missing
+ingredient, not a flaw in the proof.
 
 Typical result with 300 elections per row (2-D normal spatial electorate, 5
 candidates), Condorcet-eligible elections only:
 
 |   V |   Condorcet efficiency % |   SUE % |
 |----:|-------------------------:|--------:|
-|   9 |                    81.6  |    90.9 |
-|  25 |                    78.4  |    96.9 |
-| 101 |                    88.2  |    98.8 |
+|   9 |                    91.9  |    95.3 |
+|  25 |                    94.3  |    94.2 |
+| 101 |                    97.6  |    97.5 |
 
 SUE = social utility efficiency (100 % = always the utilitarian winner).
 """
@@ -37,6 +38,7 @@ from tabulate import tabulate
 
 from elsim.elections import normal_electorate, normed_dist_utilities
 from elsim.methods import condorcet
+from elsim.strategies import frontrunner_ballots
 
 V_LIST = (9, 25, 101)
 N_CANDS = 5
@@ -47,14 +49,6 @@ def electorate(n_voters, seed):
     rng = np.random.default_rng(seed)
     v, c = normal_electorate(n_voters, N_CANDS, dims=2, random_state=rng)
     return normed_dist_utilities(v, c)
-
-
-def frontrunner_ballots(utilities):
-    """Approve everything better than the worse of the two approval leaders."""
-    honest = (utilities > utilities.mean(1, keepdims=True)).astype(int)
-    top_two = np.argsort(-honest.sum(0))[:2]
-    worse = top_two[np.argmin(utilities[:, top_two].mean(0))]
-    return (utilities > utilities[:, worse][:, None]).astype(int)
 
 
 ce, sue = [], []

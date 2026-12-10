@@ -37,6 +37,8 @@ near-tied family at large C.
 import numpy as np
 from tabulate import tabulate
 
+from elsim.strategies import approval_ballots
+
 C_LIST = (3, 5, 7, 9)
 V = 999
 N_VOTERS = 200
@@ -44,14 +46,8 @@ N_DRAWS = 500
 SEED = 0
 
 
-def ballots(n_cands):
-    """Every approval ballot, shape (2**n_cands, n_cands)."""
-    return np.array([[int(b) for b in format(i, f'0{n_cands}b')]
-                     for i in range(2 ** n_cands)])
-
-
 def run(n_cands, rng):
-    grid = ballots(n_cands)
+    grid = approval_ballots(n_cands).astype(int)
 
     # Opponent totals: each of V-1 voters approves each candidate w.p. 1/2
     totals = rng.binomial(V - 1, 0.5, size=(N_DRAWS, n_cands))

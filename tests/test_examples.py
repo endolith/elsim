@@ -117,8 +117,8 @@ REFERENCE_VALUES = {
         'same count %': (84.0, 71.0, 59.0, 42.5),
     },
     'smith_2006_strategic_approval_condorcet.py': {
-        'Condorcet efficiency %': (81.6, 78.4, 88.2),
-        'SUE %': (90.9, 96.9, 98.8),
+        'Condorcet efficiency %': (91.9, 94.3, 97.6),
+        'SUE %': (95.3, 94.2, 97.5),
     },
 }
 

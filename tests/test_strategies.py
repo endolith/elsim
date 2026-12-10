@@ -6,7 +6,8 @@ from hypothesis.extra.numpy import arrays
 from hypothesis.strategies import floats, integers, tuples
 from numpy.testing import assert_array_equal
 
-from elsim.strategies import (approval_optimal, honest_normed_scores,
+from elsim.strategies import (approval_ballots, approval_optimal,
+                              frontrunner_ballots, honest_normed_scores,
                               honest_rankings, vote_for_k)
 
 
@@ -259,3 +260,35 @@ if __name__ == "__main__":
                universal_newlines=True) as p:
         for line in p.stdout:
             print(line, end='')
+
+
+def test_approval_ballots():
+    """Every approval ballot appears exactly once, as unsigned integers."""
+    ballots = approval_ballots(3)
+    assert ballots.shape == (8, 3)
+    assert len({tuple(row) for row in ballots}) == 8
+    assert ballots.dtype == np.uint8
+    assert_array_equal(approval_ballots(2), [[0, 0], [0, 1], [1, 0], [1, 1]])
+
+
+def test_frontrunner_ballots():
+    """Each voter approves their preferred front-runner and everyone above."""
+    utilities = np.array([[1.0, 0.0, 0.3],
+                          [0.9, 0.1, 0.4],
+                          [0.2, 0.0, 0.8]])
+    # candidates 0 and 2 lead on approval support
+    assert_array_equal(frontrunner_ballots(utilities), [[1, 0, 0],
+                                                        [1, 0, 0],
+                                                        [0, 0, 1]])
+
+
+@given(utilities=arrays(float, (6, 4), elements=floats(0, 1)))
+def test_frontrunner_ballots_never_abstains(utilities):
+    """A threshold between the front-runners always approves something.
+
+    Placing it above the *weaker* front-runner instead lets a voter whose
+    favourite is that candidate cast an empty ballot, which is weakly dominated
+    by approving the favourite.
+    """
+    ballots = frontrunner_ballots(utilities)
+    assert (ballots.sum(axis=1) > 0).all()

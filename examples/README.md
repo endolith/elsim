@@ -348,14 +348,15 @@ Warren D. Smith (2006). [Approval yields Condorcet winners in practice](https://
 The claim is that strategic approval voting elects the Condorcet winner whenever one exists. The
 argument assumes voters place their threshold between the approval winner and the Condorcet winner.
 Applying the rule mechanically, using the two candidates with most approval support as the
-contenders, falls short of 100 % - which locates the assumption rather than contradicting the proof.
+contenders, reaches 92-98 % - close to the claim, but not the full 100 %, which locates the
+assumption rather than contradicting the proof.
 
 ### Condorcet efficiency of a front-runner threshold rule
 
 |   V |   Condorcet efficiency % |   SUE % |
 |----:|-------------------------:|--------:|
-|   9 |                     81.6 |    90.9 |
-|  25 |                     78.4 |    96.9 |
-| 101 |                     88.2 |    98.8 |
+|   9 |                     91.9 |    95.3 |
+|  25 |                     94.3 |    94.2 |
+| 101 |                     97.6 |    97.5 |
 
 Source: [smith_2006_strategic_approval_condorcet.py](smith_2006_strategic_approval_condorcet.py)
