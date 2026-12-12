@@ -84,7 +84,11 @@ merrill_fig_4b = {
     'Coombs':    {2: 100.0, 3: 92.1, 4: 93.1, 5: 92.0, 7: 91.2},
     'Hare':      {2: 100.0, 3: 65.1, 4: 55.0, 5: 40.0, 7: 35.2},
     'Runoff':    {2: 100.0, 3: 65.1, 4: 53.0, 5: 28.0, 7: 13.9},
-    'Plurality': {2: 100.0, 3: 41.1, 4: 27.0, 5: -1.0, 7: -9},
+    # No K=7 value: the Plurality curve in Merrill's Figure 4b is drawn down
+    # to about 0% at 5 candidates and stops there, and Table 4 tabulates 5
+    # candidates only, so anything below that is an extrapolation, not a
+    # reading. (An earlier version carried 7: -9 with no source.)
+    'Plurality': {2: 100.0, 3: 41.1, 4: 27.0, 5: -1.0},
 }
 
 for fig, disp, ymin, orig in (('4.a', 1.0, 55, merrill_fig_4a),
