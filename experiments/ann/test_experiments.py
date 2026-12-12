@@ -119,3 +119,25 @@ def test_model_learns_borda():
     acc = (predict(model, np.stack([honest(v, 'ranked') for v in V]), 'ranked')
            == np.array([borda(honest(v, 'ranked'), tiebreaker='random') for v in V])).mean()
     assert acc > 0.8, f'model failed to learn Borda: accuracy {acc:.2f}'
+
+
+def test_condorcet_rules_pick_the_condorcet_winner():
+    """Every Condorcet-family rule must return the CW when one exists.
+
+    This is the test that catches a defeat-margin sign error or a locked-graph
+    orientation error, both of which produce a plausible-looking loser.
+    """
+    from experiments.ann.condorcet_rules import RULES
+    from experiments.ann.harness import condorcet_winners
+
+    U = make_elections(40, 11, N_CANDS, seed=11)
+    cw = condorcet_winners(U)
+    checked = 0
+    for u, w in zip(U, cw):
+        if w < 0:
+            continue
+        ballots = honest(u, 'ranked')
+        for name, rule in RULES.items():
+            assert rule(ballots) == w, f'{name} missed the Condorcet winner'
+        checked += 1
+    assert checked > 10
