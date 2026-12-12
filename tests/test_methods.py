@@ -7,13 +7,14 @@ from hypothesis.strategies import integers
 from test_condorcet import complete_ranked_ballots
 
 from elsim.methods import (approval, black, borda, combined_approval,
-                           condorcet, coombs, fptp, irv, runoff, score,
-                           utility_winner)
+                           condorcet, coombs, fptp, irv, runoff, schulze,
+                           score, utility_winner)
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs,
-                                    approval, combined_approval,
-                                    utility_winner, score])
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, schulze, approval,
+                                    combined_approval, utility_winner,
+                                    score])
 def test_invalid_tiebreaker(method):
     election = [[0, 1],
                 [1, 0]]
@@ -21,7 +22,8 @@ def test_invalid_tiebreaker(method):
         method(election, tiebreaker='duel')
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs])
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, schulze])
 def test_ranked_method_degenerate_case(method):
     election = [[0]]
     assert method(election) == 0
@@ -34,7 +36,8 @@ def test_ranked_method_degenerate_case(method):
     assert method(election, 'order') == 0
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs])
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, schulze])
 def test_ranked_method_unanimity(method):
     election = [[3, 0, 1, 2], [3, 0, 2, 1], [3, 2, 1, 0]]
     assert method(election) == 3
@@ -126,3 +129,37 @@ if __name__ == "__main__":
                universal_newlines=True) as p:
         for line in p.stdout:
             print(line, end='')
+
+
+def test_schulze_elects_the_condorcet_winner():
+    """Schulze must return the Condorcet winner whenever one exists."""
+    rng = np.random.default_rng(13)
+    checked = 0
+    for _ in range(50):
+        election = np.array([rng.permutation(4) for _ in range(9)])
+        winner = condorcet(election)
+        if winner is not None:
+            assert schulze(election) == winner
+            checked += 1
+    assert checked > 5
+
+
+def test_schulze_resolves_what_copeland_cannot():
+    """A>B 5-2, B>C 5-2, C>A 4-3: Copeland ties, Schulze picks A.
+
+    Every candidate wins one pairwise contest, so Copeland cannot separate
+    them; the beatpath from A to C is strength 3, while C's path back is 1.
+    """
+    election = [[0, 1, 2], [0, 1, 2], [0, 1, 2],
+                [1, 2, 0], [1, 2, 0],
+                [2, 0, 1], [2, 0, 1]]
+    assert schulze(election) == 0
+
+
+def test_schulze_three_way_cycle_is_a_tie():
+    """Equal 2-2-2 margins give every beatpath the same strength."""
+    election = [[0, 1, 2], [0, 1, 2],
+                [1, 2, 0], [1, 2, 0],
+                [2, 0, 1], [2, 0, 1]]
+    assert schulze(election) is None
+    assert schulze(election, 'order') == 0

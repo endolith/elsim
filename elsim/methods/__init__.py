@@ -13,6 +13,7 @@ from elsim.methods.coombs import coombs
 from elsim.methods.fptp import fptp, sntv
 from elsim.methods.irv import irv
 from elsim.methods.runoff import runoff
+from elsim.methods.schulze import schulze
 from elsim.methods.score import score
 from elsim.methods.star import matrix_from_scores, star
 from elsim.methods.utility_winner import utility_winner
@@ -31,6 +32,7 @@ __all__ = [
     'ranked_election_to_matrix',
     'runoff',
     'sntv',
+    'schulze',
     'score',
     'star',
     'utility_winner',
