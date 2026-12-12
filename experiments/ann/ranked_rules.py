@@ -39,11 +39,17 @@ def top_k_approval(k):
     return rule
 
 
+# Literature rules only: these are the baselines a learned rule must beat.
 RULES = {
     'plurality': lambda b: fptp(b, tiebreaker='order'),
     'IRV': lambda b: irv(b, tiebreaker='order'),
     'Borda': lambda b: borda(b, tiebreaker='order'),
     'Copeland': copeland,
+}
+
+# Engineered references, not human-invented voting systems: kept separate so
+# they are never quoted as peers of Borda.
+ENGINEERED = {
     'top-2': top_k_approval(2),
     'top-3': top_k_approval(3),
 }
@@ -68,13 +74,14 @@ def attack_fixed(u, rule, sp, rng, sweeps=4):
     return ballots
 
 
-def evaluate(rng, U, n_test=15):
+def evaluate(rng, U, n_test=25):
     T = U[:n_test]
     sp = np.array(sorted(itertools.permutations(range(N_CANDS))))
     out = {}
-    for name, rule in RULES.items():
-        s = [sue(u[None], [rule(attack_fixed(u, rule, sp, rng))]) for u in T]
-        out[name] = float(np.mean(s))
+    for group in (RULES, ENGINEERED):
+        for name, rule in group.items():
+            s = [sue(u[None], [rule(attack_fixed(u, rule, sp, rng))]) for u in T]
+            out[name] = float(np.mean(s))
     return out
 
 
@@ -83,5 +90,9 @@ if __name__ == "__main__":
     U = make_elections(60, N_VOTERS, N_CANDS, seed=33)
     print('ranked ballots, N=11, C=5, each rule attacked to a fixed point')
     res = evaluate(rng, U)
-    for k, v in res.items():
-        print(f"  {k:>9}: {v:5.1f}", flush=True)
+    print("  literature rules (the baseline):")
+    for k in RULES:
+        print(f"    {k:>9}: {res[k]:5.1f}", flush=True)
+    print("  engineered references (not voting systems):")
+    for k in ENGINEERED:
+        print(f"    {k:>9}: {res[k]:5.1f}", flush=True)
