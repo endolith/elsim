@@ -27,18 +27,25 @@ def copeland(ballots):
     return int(wins.argmax())
 
 
-def top_half_approval(ballots):
-    n, c = ballots.shape
-    pos = np.argsort(ballots, axis=1)
-    return int((pos < c / 2).sum(0).argmax())
+def top_k_approval(k):
+    """Approve the top k of the ranking: the ranked-to-approval family.
+
+    k is explicit rather than 'half': with C = 5, C/2 = 2.5 and `pos < C/2`
+    approves three candidates, not two, which silently changes the rule.
+    """
+    def rule(ballots):
+        pos = np.argsort(ballots, axis=1)
+        return int((pos < k).sum(0).argmax())
+    return rule
 
 
 RULES = {
-    'plurality': lambda b: fptp(b, tiebreaker='random'),
-    'IRV': lambda b: irv(b, tiebreaker='random'),
-    'Borda': lambda b: borda(b, tiebreaker='random'),
+    'plurality': lambda b: fptp(b, tiebreaker='order'),
+    'IRV': lambda b: irv(b, tiebreaker='order'),
+    'Borda': lambda b: borda(b, tiebreaker='order'),
     'Copeland': copeland,
-    'top-half': top_half_approval,
+    'top-2': top_k_approval(2),
+    'top-3': top_k_approval(3),
 }
 
 
