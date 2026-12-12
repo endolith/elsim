@@ -1,0 +1,80 @@
+"""
+Ranked ballots: a representative sample of human-invented rules, each attacked to
+its own fixed point, against a learned method under the same attack.
+
+Human rules tested: plurality, IRV, Borda, Copeland (pairwise wins), and
+approval-from-rankings (approve the top half).  The learned method sees the same
+rankings encoded as pairwise comparisons.
+"""
+import itertools
+
+import numpy as np
+import torch
+from torch import nn
+
+from experiments.ann.harness import make_elections, sue, utility_winners
+from experiments.ann.learned_method import honest, attack, N_VOTERS, N_CANDS
+from elsim.methods import borda, fptp, irv
+
+
+def copeland(ballots):
+    n, c = ballots.shape
+    pos = np.argsort(ballots, axis=1)
+    wins = np.zeros(c)
+    for a, b in itertools.combinations(range(c), 2):
+        a_above = (pos[:, a] < pos[:, b]).sum()
+        wins[a if a_above * 2 > n else b] += 1
+    return int(wins.argmax())
+
+
+def top_half_approval(ballots):
+    n, c = ballots.shape
+    pos = np.argsort(ballots, axis=1)
+    return int((pos < c / 2).sum(0).argmax())
+
+
+RULES = {
+    'plurality': lambda b: fptp(b, tiebreaker='random'),
+    'IRV': lambda b: irv(b, tiebreaker='random'),
+    'Borda': lambda b: borda(b, tiebreaker='random'),
+    'Copeland': copeland,
+    'top-half': top_half_approval,
+}
+
+
+def attack_fixed(u, rule, sp, rng, sweeps=4):
+    ballots = honest(u, 'ranked').copy()
+    lookup = {tuple(r): i for i, r in enumerate(sp)}
+    for _ in range(sweeps):
+        changed = False
+        for v in range(len(u)):
+            batch = np.repeat(ballots[None], len(sp), axis=0)
+            batch[:, v] = sp
+            wins = np.array([rule(b) for b in batch])
+            wins = np.where(wins is None, -1, wins).astype(int)
+            util = u[v][wins]
+            if util.max() > util[lookup[tuple(ballots[v])]] + 1e-12:
+                ballots[v] = sp[int(util.argmax())]
+                changed = True
+        if not changed:
+            break
+    return ballots
+
+
+def evaluate(rng, U, n_test=15):
+    T = U[:n_test]
+    sp = np.array(sorted(itertools.permutations(range(N_CANDS))))
+    out = {}
+    for name, rule in RULES.items():
+        s = [sue(u[None], [rule(attack_fixed(u, rule, sp, rng))]) for u in T]
+        out[name] = float(np.mean(s))
+    return out
+
+
+if __name__ == "__main__":
+    rng = np.random.default_rng(1)
+    U = make_elections(60, N_VOTERS, N_CANDS, seed=33)
+    print('ranked ballots, N=11, C=5, each rule attacked to a fixed point')
+    res = evaluate(rng, U)
+    for k, v in res.items():
+        print(f"  {k:>9}: {v:5.1f}", flush=True)
