@@ -7,13 +7,14 @@ from hypothesis.strategies import integers
 from test_condorcet import complete_ranked_ballots
 
 from elsim.methods import (approval, black, borda, combined_approval,
-                           condorcet, coombs, fptp, irv, runoff, score,
-                           utility_winner)
+                           condorcet, coombs, fptp, irv, ranked_pairs, runoff,
+                           score, utility_winner)
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs,
-                                    approval, combined_approval,
-                                    utility_winner, score])
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, ranked_pairs, approval,
+                                    combined_approval, utility_winner,
+                                    score])
 def test_invalid_tiebreaker(method):
     election = [[0, 1],
                 [1, 0]]
@@ -21,7 +22,8 @@ def test_invalid_tiebreaker(method):
         method(election, tiebreaker='duel')
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs])
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, ranked_pairs])
 def test_ranked_method_degenerate_case(method):
     election = [[0]]
     assert method(election) == 0
@@ -34,7 +36,8 @@ def test_ranked_method_degenerate_case(method):
     assert method(election, 'order') == 0
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs])
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, ranked_pairs])
 def test_ranked_method_unanimity(method):
     election = [[3, 0, 1, 2], [3, 0, 2, 1], [3, 2, 1, 0]]
     assert method(election) == 3
@@ -126,3 +129,31 @@ if __name__ == "__main__":
                universal_newlines=True) as p:
         for line in p.stdout:
             print(line, end='')
+
+
+def test_ranked_pairs_elects_the_condorcet_winner():
+    """Ranked Pairs must return the Condorcet winner whenever one exists."""
+    rng = np.random.default_rng(17)
+    checked = 0
+    for _ in range(50):
+        election = np.array([rng.permutation(4) for _ in range(9)])
+        winner = condorcet(election)
+        if winner is not None:
+            assert ranked_pairs(election) == winner
+            checked += 1
+    assert checked > 5
+
+
+def test_ranked_pairs_skips_a_cycle_closing_pair():
+    """A>B 5-2, B>C 5-2, C>A 4-3: the 1-margin C>A is skipped, A wins."""
+    election = [[0, 1, 2], [0, 1, 2], [0, 1, 2],
+                [1, 2, 0], [1, 2, 0],
+                [2, 0, 1], [2, 0, 1]]
+    assert ranked_pairs(election) == 0
+
+
+def test_ranked_pairs_two_way_tie():
+    """An exactly tied pair has no contest to lock, so the result is a tie."""
+    election = [[0, 1], [1, 0]]
+    assert ranked_pairs(election) is None
+    assert ranked_pairs(election, 'order') == 0

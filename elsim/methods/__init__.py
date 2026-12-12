@@ -12,6 +12,7 @@ from elsim.methods.condorcet import (condorcet, condorcet_from_matrix,
 from elsim.methods.coombs import coombs
 from elsim.methods.fptp import fptp, sntv
 from elsim.methods.irv import irv
+from elsim.methods.ranked_pairs import ranked_pairs
 from elsim.methods.runoff import runoff
 from elsim.methods.score import score
 from elsim.methods.star import matrix_from_scores, star
@@ -29,6 +30,7 @@ __all__ = [
     'irv',
     'matrix_from_scores',
     'ranked_election_to_matrix',
+    'ranked_pairs',
     'runoff',
     'sntv',
     'score',
