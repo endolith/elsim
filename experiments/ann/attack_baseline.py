@@ -4,8 +4,6 @@ with exactly the same optimal voter strategy.  If a learned method is not
 better than the plain rule when both are being gamed, 'learn a robust rule' has
 not produced anything yet.
 """
-import itertools
-
 import numpy as np
 
 from experiments.ann.harness import make_elections, sue
@@ -16,24 +14,32 @@ def rule_winner(ballots, kind):
     n_cands = ballots.shape[1]
     if kind in ('approval', 'score'):
         return int(ballots.sum(0).argmax())
-    pos = np.argsort(ballots, axis=-1)             # position of each candidate
+    pos = np.argsort(ballots, axis=-1)              # position of each candidate
     return int((n_cands - 1 - pos).sum(0).argmax())
 
 
-def attack_rule(u, kind, rng):
+def attack_rule(u, kind, rng, sweeps=6):
+    """Best response to the fixed rule, iterated to a fixed point."""
     ballots = honest(u, kind).copy()
-    sp = space(kind, n_cands=u.shape[1])
-    for v in range(N_VOTERS):
-        batch = np.repeat(ballots[None], len(sp), axis=0)
-        batch[:, v] = sp
-        if kind in ('approval', 'score'):
-            winners = batch.sum(1).argmax(1)
-        else:
-            pos = np.argsort(batch, axis=-1)
-            winners = (N_CANDS - 1 - pos).sum(1).argmax(1)
-        util = u[v][winners]
-        top = np.flatnonzero(util >= util.max() - 1e-12)
-        ballots[v] = sp[top[rng.integers(len(top))]]
+    n, n_cands = u.shape
+    sp = space(kind, n_cands=n_cands)
+    lookup = {tuple(row): i for i, row in enumerate(sp)}
+    for _ in range(sweeps):
+        changed = False
+        for v in range(n):
+            batch = np.repeat(ballots[None], len(sp), axis=0)
+            batch[:, v] = sp
+            if kind in ('approval', 'score'):
+                winners = batch.sum(1).argmax(1)
+            else:
+                pos = np.argsort(batch, axis=-1)
+                winners = (n_cands - 1 - pos).sum(1).argmax(1)
+            util = u[v][winners]
+            if util.max() > util[lookup[tuple(ballots[v])]] + 1e-12:
+                ballots[v] = sp[int(util.argmax())]
+                changed = True
+        if not changed:
+            break
     return ballots
 
 
