@@ -13,15 +13,16 @@ from experiments.ann.learned_method import honest, space, N_VOTERS, N_CANDS
 
 
 def rule_winner(ballots, kind):
+    n_cands = ballots.shape[1]
     if kind in ('approval', 'score'):
         return int(ballots.sum(0).argmax())
     pos = np.argsort(ballots, axis=-1)             # position of each candidate
-    return int((N_CANDS - 1 - pos).sum(0).argmax())
+    return int((n_cands - 1 - pos).sum(0).argmax())
 
 
 def attack_rule(u, kind, rng):
     ballots = honest(u, kind).copy()
-    sp = space(kind)
+    sp = space(kind, n_cands=u.shape[1])
     for v in range(N_VOTERS):
         batch = np.repeat(ballots[None], len(sp), axis=0)
         batch[:, v] = sp

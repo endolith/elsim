@@ -43,12 +43,12 @@ def encode(ballots, kind):
     return pairwise.astype(np.float32).reshape(*ballots.shape[:-1], -1)
 
 
-def space(kind):
+def space(kind, n_cands=N_CANDS):
     if kind == 'approval':
-        return ballot_grid(N_CANDS, kind='approval')
+        return ballot_grid(n_cands, kind='approval')
     if kind == 'score':
-        return ballot_grid(N_CANDS, kind='score')
-    return np.array(sorted(itertools.permutations(range(N_CANDS))))
+        return ballot_grid(n_cands, kind='score')
+    return np.array(sorted(itertools.permutations(range(n_cands))))
 
 
 def honest(u, kind):
@@ -93,16 +93,29 @@ def predict(model, batch, kind):
         return model(X).argmax(1).numpy()
 
 
-def attack(model, u, kind, rng):
-    """Every voter picks the best ballot in their whole space, given the model."""
+def attack(model, u, kind, rng, sweeps=4):
+    """Every voter picks the best ballot in their whole space, given the model.
+
+    Sweeps repeat until no voter wants to move, so the result is a fixed point:
+    a single pass leaves early voters responding to ballots that later voters
+    have since changed.
+    """
     ballots = honest(u, kind).copy()
-    sp = space(kind)
-    for v in range(N_VOTERS):
-        batch = np.repeat(ballots[None], len(sp), axis=0)
-        batch[:, v] = sp
-        util = u[v][predict(model, batch, kind)]
-        top = np.flatnonzero(util >= util.max() - 1e-12)
-        ballots[v] = sp[top[rng.integers(len(top))]]
+    sp = space(kind, n_cands=u.shape[1])
+    lookup = {tuple(row): i for i, row in enumerate(sp)}
+    for _ in range(sweeps):
+        changed = False
+        for v in range(len(u)):
+            batch = np.repeat(ballots[None], len(sp), axis=0)
+            batch[:, v] = sp
+            util = u[v][predict(model, batch, kind)]
+            current = util[lookup[tuple(ballots[v])]]
+            # only move on a strict improvement, so the sweep cannot cycle
+            if util.max() > current + 1e-12:
+                ballots[v] = sp[int(util.argmax())]
+                changed = True
+        if not changed:
+            break
     return ballots
 
 
