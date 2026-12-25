@@ -7,11 +7,12 @@ from hypothesis.strategies import integers
 from test_condorcet import complete_ranked_ballots
 
 from elsim.methods import (approval, black, borda, combined_approval,
-                           condorcet, coombs, fptp, irv, runoff, score,
-                           utility_winner)
+                           condorcet, coombs, fptp, irv, minimax, runoff,
+                           score, utility_winner)
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs,
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, minimax,
                                     approval, combined_approval,
                                     utility_winner, score])
 def test_invalid_tiebreaker(method):
@@ -21,7 +22,8 @@ def test_invalid_tiebreaker(method):
         method(election, tiebreaker='duel')
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs])
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, minimax])
 def test_ranked_method_degenerate_case(method):
     election = [[0]]
     assert method(election) == 0
@@ -34,7 +36,8 @@ def test_ranked_method_degenerate_case(method):
     assert method(election, 'order') == 0
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs])
+@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv,
+                                    coombs, minimax])
 def test_ranked_method_unanimity(method):
     election = [[3, 0, 1, 2], [3, 0, 2, 1], [3, 2, 1, 0]]
     assert method(election) == 3
@@ -126,3 +129,36 @@ if __name__ == "__main__":
                universal_newlines=True) as p:
         for line in p.stdout:
             print(line, end='')
+
+
+def test_minimax_elects_the_condorcet_winner():
+    """Minimax must return the Condorcet winner whenever one exists."""
+    rng = np.random.default_rng(11)
+    checked = 0
+    for _ in range(50):
+        election = np.array([rng.permutation(4) for _ in range(9)])
+        winner = condorcet(election)
+        if winner is not None:
+            assert minimax(election) == winner
+            checked += 1
+    assert checked > 5
+
+
+def test_minimax_three_way_cycle_is_a_tie():
+    """Equal margins everywhere give everyone the same worst defeat."""
+    election = [[0, 1, 2], [0, 1, 2],
+                [1, 2, 0], [1, 2, 0],
+                [2, 0, 1], [2, 0, 1]]
+    assert minimax(election) is None
+    assert minimax(election, 'order') == 0
+
+
+def test_minimax_does_not_wrap_unsigned_margins():
+    """Counts are unsigned; a candidate must never lose to a huge margin.
+
+    If the margin subtraction is done before casting, a pair that is tied
+    2-2 becomes 2**64 - 1 and the wrong candidate wins.
+    """
+    election = [[0, 1], [1, 0]]
+    assert minimax(election) is None
+    assert minimax(election, 'order') == 0
