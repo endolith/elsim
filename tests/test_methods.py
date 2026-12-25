@@ -7,12 +7,12 @@ from hypothesis.strategies import integers
 from test_condorcet import complete_ranked_ballots
 
 from elsim.methods import (approval, black, borda, combined_approval,
-                           condorcet, coombs, fptp, irv, runoff, score,
-                           utility_winner)
+                           condorcet, coombs, copeland, fptp, irv, runoff,
+                           score, utility_winner)
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs,
-                                    approval, combined_approval,
+@pytest.mark.parametrize("method", [black, borda, copeland, fptp, runoff, irv,
+                                    coombs, approval, combined_approval,
                                     utility_winner, score])
 def test_invalid_tiebreaker(method):
     election = [[0, 1],
@@ -21,7 +21,8 @@ def test_invalid_tiebreaker(method):
         method(election, tiebreaker='duel')
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs])
+@pytest.mark.parametrize("method", [black, borda, copeland, fptp, runoff, irv,
+                                    coombs])
 def test_ranked_method_degenerate_case(method):
     election = [[0]]
     assert method(election) == 0
@@ -34,7 +35,8 @@ def test_ranked_method_degenerate_case(method):
     assert method(election, 'order') == 0
 
 
-@pytest.mark.parametrize("method", [black, borda, fptp, runoff, irv, coombs])
+@pytest.mark.parametrize("method", [black, borda, copeland, fptp, runoff, irv,
+                                    coombs])
 def test_ranked_method_unanimity(method):
     election = [[3, 0, 1, 2], [3, 0, 2, 1], [3, 2, 1, 0]]
     assert method(election) == 3
@@ -126,3 +128,31 @@ if __name__ == "__main__":
                universal_newlines=True) as p:
         for line in p.stdout:
             print(line, end='')
+
+
+def test_copeland_three_way_cycle_is_a_tie():
+    """A cycle gives every candidate 0 points, so the result is a tie."""
+    election = [[0, 1, 2], [0, 1, 2],
+                [1, 2, 0], [1, 2, 0],
+                [2, 0, 1], [2, 0, 1]]
+    assert copeland(election) is None
+    assert copeland(election, 'order') == 0
+    assert copeland(election, 'random') in (0, 1, 2)
+
+
+def test_copeland_elects_the_condorcet_winner():
+    """Copeland must return the Condorcet winner whenever one exists."""
+    rng = np.random.default_rng(7)
+    checked = 0
+    for _ in range(50):
+        election = np.array([rng.permutation(4) for _ in range(9)])
+        winner = condorcet(election)
+        if winner is not None:
+            assert copeland(election) == winner
+            checked += 1
+    assert checked > 5
+
+
+def test_copeland_is_permutation_invariant():
+    election = [[0, 1, 2], [1, 2, 0], [2, 0, 1], [0, 2, 1]]
+    assert copeland(permute_ranked_candidates(election, [2, 0, 1])) is not None

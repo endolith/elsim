@@ -7,6 +7,7 @@ according to the rules of that method.
 from elsim.methods.approval import approval, combined_approval
 from elsim.methods.black import black
 from elsim.methods.borda import borda
+from elsim.methods.copeland import copeland
 from elsim.methods.condorcet import (condorcet, condorcet_from_matrix,
                                      ranked_election_to_matrix)
 from elsim.methods.coombs import coombs
@@ -23,6 +24,7 @@ __all__ = [
     'borda',
     'combined_approval',
     'condorcet',
+    'copeland',
     'condorcet_from_matrix',
     'coombs',
     'fptp',
