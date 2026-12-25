@@ -275,8 +275,125 @@ def vote_for_k(utilities, k):
     return approvals
 
 
+def approval_ballots(n_cands):
+    """
+    Enumerate every approval ballot for a given number of candidates.
+
+    Useful when a voter has to evaluate the whole ballot space, for instance
+    when maximising expected utility against a belief about the other voters.
+
+    Parameters
+    ----------
+    n_cands : int
+        The number of candidates in the election.
+
+    Returns
+    -------
+    ballots : ndarray
+        A 2D collection of approval ballots, of shape
+        ``(2 ** n_cands, n_cands)``.
+
+        Rows represent ballots, and columns represent candidate IDs.
+        A cell contains 1 if that ballot approves of that candidate,
+        otherwise 0.
+
+    Examples
+    --------
+    With two candidates there are four possible approval ballots, from
+    approving nobody to approving everybody:
+
+    >>> approval_ballots(2)
+    array([[0, 0],
+           [0, 1],
+           [1, 0],
+           [1, 1]], dtype=uint8)
+
+    A three-candidate election has eight:
+
+    >>> approval_ballots(3).shape
+    (8, 3)
+    """
+    ids = _np.arange(2 ** n_cands, dtype=_np.uint32)
+    shifts = _np.arange(n_cands - 1, -1, -1)
+    return ((ids[:, _np.newaxis] >> shifts) & 1).astype(_np.uint8)
+
+
+def frontrunner_ballots(utilities):
+    """
+    Convert utilities to approval ballots that back the better front-runner.
+
+    The two candidates with the most approval support (by the honest rule
+    :func:`approval_optimal`) are treated as the ones in contention.  Each
+    voter then places their approval threshold between those two: they approve
+    their preferred front-runner and every candidate they like at least as
+    much. [1]_
+
+    Unlike a threshold placed above the *worse* front-runner, this can never
+    produce an empty ballot: a voter whose favourite is the weaker of the two
+    front-runners still approves that favourite, which weakly dominates
+    abstaining.
+
+    Parameters
+    ----------
+    utilities : array_like
+        A 2D collection of utilities.
+
+        Rows represent voters, and columns represent candidate IDs.
+        Higher utility numbers mean greater approval of that candidate by that
+        voter.
+
+    Returns
+    -------
+    election : ndarray
+        A 2D collection of approval ballots.
+
+        Rows represent voters, and columns represent candidate IDs.
+        A cell contains 1 if that voter approves of that candidate,
+        otherwise 0.
+
+    References
+    ----------
+    .. [1] W. D. Smith, "Approval yields Condorcet winners in practice",
+       2006. https://www.rangevoting.org/AppCW.html
+
+    Examples
+    --------
+    Candidates 0 and 2 have the most approval support, so they are the
+    front-runners:
+
+    >>> utilities = [[1.0, 0.0, 0.3],
+    ...              [0.9, 0.1, 0.4],
+    ...              [0.2, 0.0, 0.8],
+    ...              ]
+
+    Voters 0 and 1 prefer Candidate 0, so they approve only Candidate 0.
+    Voter 2 prefers Candidate 2, the weaker front-runner overall, so they
+    approve Candidate 2 rather than abstaining.
+
+    >>> frontrunner_ballots(utilities)
+    array([[1, 0, 0],
+           [1, 0, 0],
+           [0, 0, 1]], dtype=uint8)
+    """
+    utilities = _np.asarray(utilities, dtype=float)
+    # Cast first: approval_optimal returns uint8, and negating an unsigned
+    # array wraps (2 -> 254), which would sort the least-approved candidate
+    # first.
+    support = approval_optimal(utilities).sum(0).astype(_np.int64)
+    top_two = _np.argsort(-support, kind='stable')[:2]
+
+    # Each voter's threshold sits between the two front-runners, which is their
+    # utility for whichever of the two they prefer.
+    preferred = _np.where(utilities[:, top_two[0]] >= utilities[:, top_two[1]],
+                          top_two[0], top_two[1])
+    threshold = utilities[_np.arange(len(utilities)), preferred]
+    return (utilities >= threshold[:, _np.newaxis]).astype(_np.uint8)
+
+
 __all__ = [
+    'approval_ballots',
     'approval_optimal',
+    'frontrunner_ballots',
     'honest_normed_scores',
     'honest_rankings',
     'vote_for_k',

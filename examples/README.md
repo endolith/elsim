@@ -321,3 +321,42 @@ Source: [tomlinson_2023_figure_3.py](tomlinson_2023_figure_3.py)
 ![](./results/Tomlinson_2023_1M_1D_elections,_1k_voters,_7_candidates,_both_uniform_updated.png)
 
 Source: [tomlinson_2023_figure_3_updated.py](tomlinson_2023_figure_3_updated.py)
+
+## Smith 2022
+
+Warren D. Smith (2022). [How many candidates should a voter approve?](https://www.rangevoting.org/HowManyApprove.html)
+
+The optimal approval threshold is the expected utility of the winner, and in a large random
+election a voter approves a little less than half the candidates. Both claims are tested against a
+voter who maximises expected utility with no information.
+
+### The optimal number of approvals
+
+|   C |   approvals |   C/2 |   threshold rule costs (1e-4) |   same count % |
+|----:|------------:|------:|------------------------------:|---------------:|
+|   3 |        1.48 |   1.5 |                          1.50 |           84.0 |
+|   5 |        2.44 |   2.5 |                          4.11 |           71.0 |
+|   7 |        3.51 |   3.5 |                          4.84 |           59.0 |
+|   9 |        4.39 |   4.5 |                          6.71 |           42.5 |
+
+Source: [smith_2022_approval_thresholds.py](smith_2022_approval_thresholds.py)
+
+## Smith and Laslier 2006
+
+Warren D. Smith (2006). [Approval yields Condorcet winners in practice](https://www.rangevoting.org/AppCW.html). Independently derived by Jean-Francois Laslier (2006).
+
+The claim is that strategic approval voting elects the Condorcet winner whenever one exists. The
+argument assumes voters place their threshold between the approval winner and the Condorcet winner.
+Applying the rule mechanically, using the two candidates with most approval support as the
+contenders, reaches 92-98 % - close to the claim, but not the full 100 %, which locates the
+assumption rather than contradicting the proof.
+
+### Condorcet efficiency of a front-runner threshold rule
+
+|   V |   Condorcet efficiency % |   SUE % |
+|----:|-------------------------:|--------:|
+|   9 |                     91.9 |    95.3 |
+|  25 |                     94.3 |    94.2 |
+| 101 |                     97.6 |    97.5 |
+
+Source: [smith_2006_strategic_approval_condorcet.py](smith_2006_strategic_approval_condorcet.py)
